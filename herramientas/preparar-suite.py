@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-SUITE = Path(r"C:\Users\kevin\Documents\KEVIN\02. WORK\03. STICK INDUSTRIES\01. STICK SUITE")
+SUITE = Path(r"C:\Users\kevin\Documents\KEVIN\05. STICK INDUSTRIES\01. STICK SUITE")
 DESTINO = Path(__file__).resolve().parent.parent / "assets" / "suite"
 
 INDUSTRIES = SUITE.parent

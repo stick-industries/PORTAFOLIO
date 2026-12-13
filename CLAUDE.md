@@ -6,11 +6,53 @@ CV interactiva y portafolio de visualización arquitectónica.
 > de Kevin Gil como ingeniero civil y visualizador, bajo la marca
 > **STICK INDUSTRIES**.
 
-## Estado actual
+## Estado actual (resumen al 2026-12-13)
+**Qué es:** CV interactiva y portafolio web de visualización arquitectónica y proyectos estructurales de Kevin Gil (ingeniero civil), bajo su marca personal **STICK INDUSTRIES**. Sitio estático autónomo sin dependencias externas.
+**Versión y fecha:** **v39** (2026-12-06), commit `4d77c2d` en `main` (`v39: fondo de galaxia realista en negro y grises...`), publicado en GitHub Pages (`ZafiroSad/PORTAFOLIO`). Hay ajustes locales sin confirmar en `CLAUDE.md`, `index.html` y `herramientas/`.
+**Dónde está cada cosa:**
+- `index.html`: sitio completo (HTML, CSS y JS en un solo archivo) junto al fondo 3D de galaxia en `assets/estrellas.js`.
+- `assets/`, `compartir/` y `p/<slug>/`: recursos (`renders/`, `video/`, `logos/`, `suite/`, `marca/`), entregables (`kevin-gil-cv.pdf`, `qr-portafolio.png`, `reel-vertical.mp4`) y fichas compartibles por proyecto.
+- `herramientas/`: scripts de mantenimiento (`preparar-enlaces.mjs`, `preparar-tallas.py`, `preparar-suite.py`, `preparar-laminas.py`, `preparar-marca.py`, `preparar-og.py`, `vectorizar-logo.py`, `servir.py`).
+- Prueba local: `python herramientas/servir.py` (`http://localhost:8899`, soporta *Range requests* para el reel de video; `python -m http.server 8899` sirve estáticos sin video).
+- Despliegue: rama `main` publicada directo en GitHub Pages (`https://zafirosad.github.io/PORTAFOLIO/`).
+**Decisiones vigentes que no se re-litigan:**
+- **Modo oscuro único estilo Apple:** sin modo claro; fuente Century Gothic, barra superior de 74 px y fondo de galaxia en negro y grises (`assets/estrellas.js`) limitado a ~35 FPS para rendimiento en Chrome.
+- **Coverflow unificado y color por disciplina:** Proyectos y Estructuras comparten coverflow 3D centrado con filtro jerárquico que tiñe la interfaz (`Todos` neutro, `Arquitectura` `#dcc3a1`, `Estructuras` `#38bdf8`).
+- **Identidad, trayecto y privacidad:** firma STICK INDUSTRIES / Kevin Gil; fuera mezanine, certificado Inglés B2 y nombres de terceros o marcas ajenas en láminas y recorridos; contacto codificado en base64 y `.vcf` al vuelo.
+- **STICK SUITE y hoja de vida:** ATLAS y STICK PRO destacadas en ventanas estilo macOS claro con capturas rotativas (deroga «icono, nunca captura» solo para ambas) y el resto en rejilla de 4 columnas; CV en su formato Word (`compartir/kevin-gil-cv.pdf`).
+- **Reglas técnicas vigentes:** cifras calculadas desde el catálogo, `<video>` del reel creado solo al abrirlo y láminas estructurales tratadas sobre negro en `preparar-laminas.py` (sin pantallazos).
+**Pendientes:**
+- Decidir si se implementa una de las 3 propuestas con IA planteadas (buscador por intención `⌘K`, asistente con su información o cotizador de alcance).
+- Exportar vistas realistas propias desde Revit con StickAPI para sustituir la imagen `01` de Gambita y Lote 132, si se desea reemplazar las láminas tratadas.
+- Definir qué hacer con archivos heredados sin enlazar en disco (`assets/producto/pindi-*.webp`, renders sin usar en `assets/renders` y recorridos con marcas ajenas en `assets/video/`).
+- Aportar fotos de obra construida en el mismo encuadre del render, vistas 3D o retrato, y confirmar `commit`/publicación de los cambios locales pendientes.
+> Resumen hecho con AGY y revisado por Claude Code (2026-12-13). El historial completo sigue debajo: buscar con Grep, no leerlo entero.
 
-**v37 — estructuras sobre negro, suite con destacadas, ETABS y Python (PUBLICADO).**
+## Estado (detalle)
+
+**v39 — rediseño estilo Apple con fondo de galaxia (PUBLICADO, commit `4d77c2d`, 2026-12-06).**
 Publicado en https://zafirosad.github.io/PORTAFOLIO/, repositorio público
 `ZafiroSad/PORTAFOLIO`.
+
+### v38–v39 — 2026-12-05/06 (integrado a esta bitácora el 2026-12-12 desde el `AGY.md`)
+
+El rediseño lo hizo AGY en modo suplente, iterando en directo con el Señor Stick, y quedó publicado
+(v38 `5e69c79`, v39 `4d77c2d`). Decisiones suyas, vigentes:
+- **Sin modo claro:** modo oscuro único de estudio (excepción consciente a la regla general del UI SYSTEM).
+- **Color por disciplina** que tiñe todo al filtrar: Todos neutro, **Arquitectura beige `#dcc3a1`**,
+  **Estructuras azul `#38bdf8`** (`html[data-filtro]`, evento `filtroCambiado`).
+- **Proyectos y Estructuras unificados** en un coverflow 3D centrado con filtro jerárquico.
+- Letra principal **Century Gothic**; textos secundarios con contraste legible; barra superior de 74 px.
+- Fondo de estrellas 3D (v38) que pasó a galaxia realista en negro y grises (v39), con ajustes para celular.
+- Trayecto: sin certificado de Inglés B2; todos los hitos con logo; Belval y V3S en blanco sobre
+  transparente, sin nombres de terceros.
+- STICK SUITE: ventanas de ATLAS y STICK PRO en estilo macOS claro (botones rojo/amarillo/verde) con
+  inclinación 3D diagonal.
+- Parche de rendimiento en Chrome (2026-12-05): cadencia del fondo limitada (~35 FPS), menos
+  `backdrop-filter` y `filter` animados, lecturas de layout cacheadas con `requestAnimationFrame`.
+
+**Pendiente de él:** decidir si quiere una de las 3 ideas con IA que planteó AGY (buscador por intención
+`⌘K`, asistente con su información, o cotizador de alcance).
 
 ### v37 — 2026-11-25 (PUBLICADO): correcciones del Señor Stick sobre la v36
 
@@ -1337,7 +1379,7 @@ cuenta el sitio. Se imprime con el Chrome instalado (`--print-to-pdf`).
   reducida —que a 32 px es un pelo horizontal— ni recortada contra el borde
   del cuadro, que se lee como un accidente de encuadre.
 - **Un solo archivo HTML.** El sitio no tiene estado ni datos dinámicos.
-- **El catálogo espeja la carpeta** `02. WORK\03. STICK INDUSTRIES\99. MARCA\
+- **El catálogo espeja la carpeta** `05. STICK INDUSTRIES\99. MARCA\
   PROYECTOS PORTAFOLIO`: los cuatro de `PRINCIPALES` abren la vitrina y los
   de `SECUNDARIOS` completan el índice.
 - **La portada de cada proyecto es su render de FACHADA**, sin excepción
@@ -1501,7 +1543,7 @@ En orden de impacto:
 ## Cómo verlo
 
 ```powershell
-cd "C:\Users\kevin\Documents\KEVIN\02. WORK\03. STICK INDUSTRIES\99. MARCA\02. PORTAFOLIO"
+cd "C:\Users\kevin\Documents\KEVIN\05. STICK INDUSTRIES\99. MARCA\02. PORTAFOLIO"
 python -m http.server 8899
 ```
 
