@@ -8,7 +8,7 @@ CV interactiva y portafolio de visualización arquitectónica.
 
 ## Estado actual (resumen al 2026-12-14)
 **Qué es:** CV interactiva y portafolio web de visualización arquitectónica y proyectos estructurales de Kevin Gil (ingeniero civil), bajo su marca personal **STICK INDUSTRIES**. Sitio estático autónomo sin dependencias externas.
-**Versión y fecha:** publicada la **v39** (2026-12-06, commit `4d77c2d`). En local, **v40 «más simple» (2026-12-14) SIN CONFIRMAR NI PUBLICAR**: riel lateral, galaxia quieta y menos brillo; espera la revisión del Señor Stick antes de `commit` y `push`.
+**Versión y fecha:** **v40 «más simple»** (2026-12-14), commit `c6bd814` en `main`, publicada en GitHub Pages: riel lateral, galaxia quieta y menos brillo. Pendiente la revisión del Señor Stick sobre lo publicado.
 **Dónde está cada cosa:**
 - `index.html`: sitio completo (HTML, CSS y JS en un solo archivo), incluido el fondo de galaxia (v40). `assets/estrellas.js` y `assets/seda.js` ya no se cargan (siguen en disco).
 - `assets/`, `compartir/` y `p/<slug>/`: recursos (`renders/`, `video/`, `logos/`, `suite/`, `marca/`), entregables (`kevin-gil-cv.pdf`, `qr-portafolio.png`, `reel-vertical.mp4`) y fichas compartibles por proyecto.
@@ -22,7 +22,7 @@ CV interactiva y portafolio de visualización arquitectónica.
 - **STICK SUITE y hoja de vida:** ATLAS y STICK PRO destacadas en ventanas estilo macOS claro con capturas rotativas (deroga «icono, nunca captura» solo para ambas) y el resto en rejilla de 4 columnas; CV en su formato Word (`compartir/kevin-gil-cv.pdf`).
 - **Reglas técnicas vigentes:** cifras calculadas desde el catálogo, `<video>` del reel creado solo al abrirlo y láminas estructurales tratadas sobre negro en `preparar-laminas.py` (sin pantallazos).
 **Pendientes:**
-- **v40:** que el Señor Stick la revise en `http://localhost:8899`; con su visto bueno, `commit` + `push`. Decidir si se borran `assets/estrellas.js` y `assets/seda.js`, ya sin uso.
+- **v40:** recoger los ajustes del Señor Stick tras revisarla publicada. Decidir si se borran `assets/estrellas.js` y `assets/seda.js`, ya sin uso.
 - Decidir si se implementa una de las 3 propuestas con IA planteadas (buscador por intención `⌘K`, asistente con su información o cotizador de alcance).
 - Exportar vistas realistas propias desde Revit con StickAPI para sustituir la imagen `01` de Gambita y Lote 132, si se desea reemplazar las láminas tratadas.
 - Definir qué hacer con archivos heredados sin enlazar en disco (`assets/producto/pindi-*.webp`, renders sin usar en `assets/renders` y recorridos con marcas ajenas en `assets/video/`).
@@ -31,7 +31,7 @@ CV interactiva y portafolio de visualización arquitectónica.
 
 ## Estado (detalle)
 
-**v40 — «más simple» (EN LOCAL, sin commit, 2026-12-14).** Pedido del Señor Stick: se sentía
+**v40 — «más simple» (PUBLICADO, commit `c6bd814`, 2026-12-14).** Pedido del Señor Stick: se sentía
 sobrecargado; lo quiere más sencillo, más Apple, con la barra como en las apps de la v5 del
 UI SYSTEM y un fondo más plano que conserve la esencia de galaxia.
 - **Riel lateral (G17)** en lugar de la barra superior: `<nav class="menu riel glass-dock" id="menu">`
