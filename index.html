@@ -150,7 +150,7 @@
   --masa-op: .32;
 
   --margen: clamp(1.25rem, 4vw, 4.5rem);
-  --barra: 60px;
+  --barra: 1.5rem;   /* ya no hay barra arriba: es solo el aire superior de cada seccion */
 
   --salida: cubic-bezier(.16, 1, .3, 1);
   --suave:  cubic-bezier(.4, 0, .2, 1);
@@ -341,22 +341,6 @@ body.bloqueado .masa { animation-play-state:paused; }
 }
 .vidrio:hover::after { opacity:1; }
 
-/* ============ Barra superior — pildora flotante ================ */
-.barra {
-  position:fixed; top:.9rem; left:50%; transform:translateX(-50%); z-index:120;
-  width:min(calc(100% - 2 * var(--margen)), 1180px); height:var(--barra);
-  display:flex; align-items:center; justify-content:space-between;
-  padding:0 .55rem 0 1.15rem; border-radius:999px;
-  transform-origin:top center;
-  transform:translateX(-50%) scale(var(--k,1));
-  transition:transform .55s var(--salida), opacity .45s var(--suave),
-             background .6s var(--suave), box-shadow .5s var(--suave);
-}
-/* Al bajar se retira a un tamaño discreto; basta acercar el cursor
-   para que vuelva entera. No se esconde: seguir viendola es lo que
-   permite saltar de seccion sin volver arriba. */
-.barra.compacta { --k:.78; opacity:.84; }
-.barra.compacta:hover, .barra.compacta:focus-within { --k:1; opacity:1; }
 /* Tarjetas estaticas de seccion: conservan borde, filo y reflejo sin costoso backdrop-filter sobre WebGL */
 .app-ficha.vidrio, .enlace.vidrio, .datos-caja.vidrio {
   backdrop-filter:none; -webkit-backdrop-filter:none;
@@ -368,77 +352,6 @@ body.bloqueado .masa { animation-play-state:paused; }
 .btn-todos.vidrio, .ficha-barra.vidrio {
   backdrop-filter:none; -webkit-backdrop-filter:none;
 }
-.marca { display:flex; align-items:center; gap:.55rem; padding:.4rem .2rem; }
-.marca span.rotulo {
-  font-family:var(--mono); font-size:.63rem; font-weight:700; letter-spacing:.22em;
-}
-/* El isotipo sustituye al punto que latia. La marca la lleva el logo, no
-   un adorno; el pulso se conserva como brillo del propio simbolo para que
-   siga leyendose "en vivo". */
-.marca .iso {
-  width:17px; height:17px; flex:none; color:var(--tinta);
-  animation:latirIso 4.2s var(--suave) infinite;
-  transition:transform .5s var(--salida);
-}
-.marca:hover .iso { transform:translateX(2px); }
-@keyframes latirIso {
-  0%,100% { opacity:.72 }
-  50%     { opacity:1 } }
-
-/* El indicador liquido se desliza bajo el enlace activo en vez de que
-   cada enlace pinte su propia caja: es un solo objeto que viaja. */
-.menu { position:relative; display:flex; gap:.1rem; padding:.25rem; border-radius:999px; }
-.menu .gota { position:absolute; top:.25rem; bottom:.25rem; left:0; width:0; border-radius:999px;
-  background:var(--relleno-alto); box-shadow:inset 0 1px 0 var(--filo-alto);
-  transition:transform .55s var(--salida), width .55s var(--salida), opacity .4s;
-  opacity:0; pointer-events:none; }
-.menu.viva .gota { opacity:1; }
-.menu a {
-  position:relative; z-index:1;
-  font-family:var(--mono); font-size:.62rem; letter-spacing:.16em; text-transform:uppercase;
-  color:var(--tenue); padding:.55rem .95rem; border-radius:999px;
-  text-shadow:0 1px 10px rgba(0,0,0,.6);
-  transition:color .35s var(--suave);
-}
-.menu a:hover { color:var(--tinta); }
-.menu a.activo { color:var(--tinta); }
-/* El conmutador de tema. Es el unico control de la barra que no lleva a
-   ninguna parte, asi que va al final, separado del menu por su propio aire. */
-.tema {
-  flex:none; width:34px; height:34px; margin-left:.35rem; border-radius:50%;
-  display:grid; place-items:center; color:var(--tenue);
-  background:var(--relleno); border:1px solid var(--linea);
-  box-shadow:inset 0 1px 0 var(--filo-alto);
-  transition:color .3s var(--suave), background .3s var(--suave),
-             transform .5s var(--resorte); }
-.tema svg { width:15px; height:15px; display:block; }
-@media (hover:hover){ .tema:hover { color:var(--tinta); background:var(--relleno-alto); transform:rotate(-18deg); } }
-.tema:active { transform:scale(.94); }
-
-/* ============ EN EL TELEFONO NO HAY BARRA ARRIBA ================
-   MEDIDO A 390 px: la barra de arriba mide 353 y el menu necesita 368 con
-   sus seis entradas, asi que CONTACTO se salia por el borde. No se vio
-   antes porque el Chrome headless de la maquina de trabajo no baja de
-   500 px; se vio montando la pagina dentro de un iframe de 390, donde las
-   media queries responden al ancho del marco.
-
-   La v27 dejo arriba la marca sola y bajo el menu. Aqui se cierra el
-   movimiento: ARRIBA NO QUEDA NADA. La barra entera se retira y la unica
-   navegacion del telefono es el dock de abajo, que es como se navega en
-   toda la familia STICK. La firma no se pierde: la lleva la portada, el
-   pie y Sobre mi.
-   ================================================================= */
-@media (max-width:700px){
-  /* La barra no desaparece del todo: se queda reducida al conmutador de
-     tema, que tiene que poder alcanzarse desde cualquier pantalla y no cabe
-     en el dock —ahi solo va navegacion, y son seis secciones ya—. Es el mismo
-     patron que la §6 del sistema usa cuando no hay header donde vivir: un
-     disco flotante y nada mas.
-     Se apaga TODO lo que la hacia una barra —el vidrio, el filo, la sombra,
-     el reflejo— o seria una barra de un solo boton. */
-  .barra .marca, .menu { display:none; }
-}
-
 /* ============ EL DOCK — §8 DEL STICK UI SYSTEM ==================
    Leido de la fuente, no de una descripcion: `STICK UI SYSTEM/partes/
    02-shell.md`, §8 «Navegacion inferior», mas su §8.4, que esta escrita
@@ -499,7 +412,7 @@ body.bloqueado .masa { animation-play-state:paused; }
 /* Se abre una capa: se APARTA, no se va de golpe. §8.3. */
 body.bloqueado .fono-nav {
   opacity:0; transform:translate3d(-50%, 16px, 0); pointer-events:none; }
-/* En escritorio manda la barra de arriba, igual que alli manda el Sidebar.
+/* En escritorio manda el riel lateral (G17), igual que en las apps.
    VA DESPUES de la regla que lo dibuja: misma especificidad, decide el orden. */
 @media (min-width:701px){ .fono-nav { display:none; } }
 
@@ -676,9 +589,9 @@ html.puerta { overflow:hidden; }
 .seda-fondo { position:fixed; inset:0; width:100%; height:100%; display:block; z-index:0; pointer-events:none; }
 .masa { display:none; animation:none !important; }
 /* LA PUERTA: mientras espera, solo se ve el logo sobre la estela */
-html.puerta .lienzo, html.puerta .barra, html.puerta .fono-nav, html.puerta .avance { opacity:0; pointer-events:none; }
+html.puerta .lienzo, html.puerta .riel, html.puerta .fono-nav, html.puerta .avance { opacity:0; pointer-events:none; }
 html.abierto .lienzo { animation:aparecerPagina 1.5s var(--suave) .15s backwards; }
-html.abierto .barra, html.abierto .fono-nav, html.abierto .avance { animation:aparecerPagina 1.2s var(--suave) .9s backwards; }
+html.abierto .riel, html.abierto .fono-nav, html.abierto .avance { animation:aparecerPagina 1.2s var(--suave) .9s backwards; }
 @keyframes aparecerPagina { from { opacity:0 } }
 /* El boton de la puerta: fondo blanco, letra negra */
 .btn-puerta { padding:.95rem 2.4rem; background:#fff; color:#0b0b0d; border:0; -webkit-backdrop-filter:none; backdrop-filter:none;
@@ -1566,7 +1479,7 @@ a.app-ficha:hover { transform:translateY(-3px); }
    vidrio pintado: en gama media, cada `backdrop-filter` obliga a
    recomponer lo que hay debajo en cada cuadro del desplazamiento. */
 @media (max-width:900px){
-  .vidrio, .barra, .ficha-barra, .visor-cerrar, .visor-nav, .visor-pie, .tarjeta .sello,
+  .vidrio, .ficha-barra, .visor-cerrar, .visor-nav, .visor-pie, .tarjeta .sello,
   .glass-dock {
     backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
   }
@@ -1575,7 +1488,6 @@ a.app-ficha:hover { transform:translateY(-3px); }
      y es mas opaco que el vidrio general porque flota sobre contenido vivo.
      La v29 habia llegado a .96-.97 por medicion propia; el canonico es .94. */
   .glass-dock { background:rgba(24, 26, 33, 0.94); }
-  .barra  { background:rgba(24,26,33,.90); }
   .ficha-barra { background:rgba(20,22,28,.88); }
   .visor-cerrar, .visor-nav, .visor-pie { background:rgba(30,32,40,.9); }
   .tarjeta .sello { background:rgba(16,17,22,.88); }
@@ -1590,7 +1502,6 @@ a.app-ficha:hover { transform:translateY(-3px); }
      en los dos temas, y el sello va encima de una fotografia. */
   :root.claro .vidrio {
     background:linear-gradient(148deg, rgba(255,255,255,.93), rgba(255,255,255,.86) 44%, rgba(255,255,255,.91)); }
-  :root.claro .barra       { background:rgba(255,255,255,.92); }
   :root.claro .ficha-barra { background:rgba(250,251,253,.92); }
   :root.claro .glass-dock  { background:rgba(255,255,255,.96); }
 }
@@ -1608,21 +1519,6 @@ a.app-ficha:hover { transform:translateY(-3px); }
    pantalla — cuatro renders sin nombre.
    ================================================================= */
 @media (max-width:760px){
-
-  /* --- Barra: cabe de una línea o no cabe --- */
-  .barra { height:58px; padding:0 .5rem 0 .95rem;
-           width:calc(100% - 1.4rem); }
-  .marca { gap:.45rem; padding:.3rem .1rem; }
-  .marca span.rotulo { font-size:.52rem; letter-spacing:.12em; white-space:nowrap; }
-  .marca .iso { width:15px; height:15px; }
-  .menu { padding:.2rem; gap:0; }
-  /* Zona tocable de 42 px de alto: a 32 px se falla el toque. El texto
-     sigue igual de pequeño; lo que crece es el area, no la letra. */
-  .menu a { font-size:.5rem; letter-spacing:.06em; padding:1rem .46rem;
-            white-space:nowrap; display:flex; align-items:center; }
-  /* Poco encogimiento: la barra ya es pequeña, y cada punto que se
-     reduce se lo quita al area que hay que acertar con el dedo. */
-  .barra.compacta { --k:.94; opacity:.95; }
 
   /* --- Las secciones respiran según su contenido, no a 100svh --- */
   .seccion { min-height:auto; padding-top:calc(var(--barra) + .5rem); }
@@ -1792,29 +1688,6 @@ a.app-ficha:hover { transform:translateY(-3px); }
      Gil — Bucaramanga» SI se queda: acaba en 760 y libra el dock por 16 px.
      `.inicio-texto` no necesita holgura por lo mismo. */
   .baja { display:none; }
-
-  /* LA BARRA SE QUEDA REDUCIDA AL CONMUTADOR DE TEMA. Tiene que poder
-     alcanzarse desde cualquier pantalla y no cabe en el dock —ahi solo va
-     navegacion, y son seis secciones—. Es el patron de la §6 del sistema
-     para cuando no hay header donde vivir: un disco flotante y nada mas.
-     Se apaga todo lo que la hacia una barra o seria una barra de un boton.
-
-     VA AQUI, DESPUES DEL BLOQUE DE 760 px, y no con las demas reglas del
-     telefono: alli el `width:calc(100% - 1.4rem)` del bloque de 760 le ganaba
-     por orden y la barra seguia ocupando el ancho entero, con lo que el disco
-     se pegaba al borde IZQUIERDO. Medido: acababa a 334 px del borde derecho
-     de una pantalla de 390. */
-  .barra {
-    width:auto; height:auto; padding:0; left:auto; transform:none;
-    top:calc(.75rem + env(safe-area-inset-top, 0px));
-    right:var(--margen);
-    background:none; border:none; box-shadow:none;
-    backdrop-filter:none; -webkit-backdrop-filter:none; }
-  .barra::after { display:none; }
-  .barra.compacta { opacity:1; transform:none; }
-  .tema { margin-left:0; width:38px; height:38px;
-          background:var(--v-fondo); border:1px solid var(--v-borde);
-          box-shadow:var(--v-filo), 0 8px 24px -12px var(--sombra-honda); }
 
   /* El hueco que reserva el dock: `pb-28` del sistema. */
   .seccion-cuerpo { padding-bottom:calc(7rem + env(safe-area-inset-bottom, 0px)); }
@@ -2073,7 +1946,6 @@ a.app-ficha:hover { transform:translateY(-3px); }
 
 /* === SISTEMA CROMÁTICO GLOBAL SEGÚN FILTRO (TODOS / ARQ BEIGE / EST AZUL) === */
 :root {
-  --barra: 74px;
   --acento: #e4e6ef;
   --acento-rgb: 228, 230, 239;
   --acento-tinta: #09090b;
@@ -2094,7 +1966,7 @@ html[data-filtro="estructural"] {
 }
 
 /* Transición fluida del color en toda la interfaz al cambiar filtro */
-.campo .masa, .avance, .barra, .menu .gota, .cf-info, .f-pildora,
+.campo .masa, .cf-info, .f-pildora,
 .f-sub-btn.activo, .suite-apple-card, .eco-app, .eco-squircle, .enlace, .datos-caja {
   transition: background .6s var(--suave), border-color .55s var(--suave),
               box-shadow .55s var(--suave), color .4s var(--suave), transform .45s var(--salida);
@@ -2103,34 +1975,6 @@ html[data-filtro="estructural"] {
   background: radial-gradient(circle, rgba(var(--acento-rgb), .22), transparent 65%) !important;
 }
 .avance { background: var(--acento) !important; box-shadow: 0 0 14px rgba(var(--acento-rgb), .55); }
-
-/* === BARRA SUPERIOR MÁS AMPLIA Y PRESENTE (SIN BOTÓN MODO CLARO) === */
-.tema { display:none !important; }
-.barra {
-  height: var(--barra) !important;
-  width: min(calc(100% - 2 * var(--margen)), 1240px) !important;
-  padding: 0 1.05rem 0 1.55rem !important;
-  border-color: rgba(var(--acento-rgb), .22) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 22px 60px -24px rgba(0,0,0,.85),
-              0 0 36px -14px rgba(var(--acento-rgb), .22) !important;
-}
-.marca { gap:.72rem !important; }
-.marca .iso { width:23px !important; height:23px !important; color:var(--acento) !important; }
-.marca span.rotulo { font-size:.76rem !important; letter-spacing:.21em !important; }
-.menu { gap:.25rem !important; }
-.menu a {
-  font-size:.72rem !important; letter-spacing:.15em !important;
-  padding:.62rem 1.15rem !important;
-}
-.menu a.activo { color:var(--tinta) !important; }
-.menu .gota {
-  background: rgba(var(--acento-rgb), .18) !important;
-  box-shadow: inset 0 1px 0 rgba(var(--acento-rgb), .42) !important;
-}
-@media (max-width:700px) {
-  .barra { height:64px !important; padding:0 .9rem 0 1.2rem !important; }
-  .marca span.rotulo { font-size:.70rem !important; }
-}
 
 /* Reacción cromática del resto de componentes */
 .etiqueta::before { background: var(--acento) !important; box-shadow: 0 0 10px rgba(var(--acento-rgb), .5); }
@@ -2331,6 +2175,103 @@ a.eco-app:hover .eco-ir { opacity:1; transform:translateX(3px); }
 .est-cinta-info { font-size:.70rem !important; }
 .salto-card small { font-size:.64rem !important; color:var(--tenue) !important; }
 
+/* =================================================================
+   v40 — MAS SIMPLE
+   Tres cosas, pedidas por el Señor Stick el 2026-12-14:
+   1. La barra de arriba se va: la navegacion es el RIEL lateral de las
+      apps (G17 del STICK UI SYSTEM) y, en el telefono, el dock de siempre.
+   2. El fondo es una galaxia PLANA Y QUIETA: grafito #070708, una banda
+      tenue en diagonal y estrellas finas. Nada se mueve.
+   3. Menos brillo: el color de disciplina tiñe solo lo activo; los
+      resplandores y bordes de color alrededor de todo se retiran.
+   ================================================================= */
+:root {
+  --base:#070708; --base-2:#0a0a0c; --campo-pie:#070708;
+  --campo-luz: rgba(190,196,210,.035);
+  /* Vidrio ahumado de la v4 del sistema */
+  --v-fondo: linear-gradient(180deg, rgba(255,255,255,.075) 0%, rgba(255,255,255,.035) 100%);
+  --v-borde: rgba(255,255,255,.07);
+  --v-filo:  inset 0 1px 0 0 rgba(255,255,255,.11);
+  --v-sombra: 0 26px 60px -34px rgba(0,0,0,.95);
+  --curva: cubic-bezier(.32, .72, 0, 1);   /* la de las hojas de iOS: decelera largo, no rebota */
+}
+html[data-filtro="arquitectura"] { --campo-luz: rgba(220,195,161,.045); }
+html[data-filtro="estructural"]  { --campo-luz: rgba(56,189,248,.045); }
+/* El contenido deja libre la franja del riel (16 + 52 + aire = 92 px) */
+@media (min-width:701px){ :root { --margen: clamp(5.75rem, 6vw, 7rem); } }
+.inicio { padding-top:0; }
+.avance { display:none; }
+.seda-fondo { bottom:auto; height:100vh; height:100lvh; }
+
+/* --- El riel --- */
+.riel {
+  position:fixed; left:16px; top:50%; z-index:120;
+  transform:translate3d(0, -50%, 0);
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  padding:6px; border-radius:999px;
+  transition:opacity .35s var(--suave), transform .45s var(--curva);
+}
+.riel-boton {
+  position:relative; z-index:1; width:40px; height:40px; flex:none; border-radius:999px;
+  display:flex; align-items:center; justify-content:center;
+  color:var(--dock-apagado);
+  transition:color .15s var(--suave), transform .12s var(--salida);
+}
+.riel-boton:active { transform:scale(.94); }
+.riel-boton.activo { color:var(--contratinta); }
+.riel-icono { width:17px; height:17px; display:block; }
+/* UNA pildora blanca que viaja; su posicion la escribe el JS */
+.riel-pildora {
+  position:absolute; top:0; left:6px; width:40px; height:40px; border-radius:999px;
+  background:var(--tinta); opacity:0; pointer-events:none;
+  transition:transform .45s var(--curva), opacity .3s var(--suave);
+}
+.riel.viva .riel-pildora { opacity:1; }
+.riel-rotulo {
+  position:absolute; left:calc(100% + 14px); top:50%; z-index:2;
+  transform:translate(-6px, -50%); opacity:0; pointer-events:none; white-space:nowrap;
+  padding:5px 11px; border-radius:999px; font-size:12px; font-weight:600; line-height:1.4;
+  color:#09090b; background:#fafafa;
+  box-shadow:0 10px 26px -12px rgba(0,0,0,.45);
+  transition:opacity .15s var(--suave), transform .22s var(--salida);
+}
+@media (hover:hover){
+  .riel-boton:not(.activo):hover { color:var(--tinta); }
+  .riel-boton:hover .riel-rotulo { opacity:1; transform:translate(0, -50%); }
+}
+.riel-boton:focus-visible .riel-rotulo { opacity:1; transform:translate(0, -50%); }
+/* Con una capa abierta (ficha, visor, indice) se aparta, como el dock */
+body.bloqueado .riel { opacity:0; transform:translate3d(-16px, -50%, 0); pointer-events:none; }
+@media (max-width:700px){ .riel { display:none; } }
+/* La pildora del dock tampoco rebota */
+.dock-pildora { transition:transform .45s var(--curva), width .45s var(--curva); }
+
+/* --- Menos brillo: bordes neutros y sin resplandor de color --- */
+.etiqueta::before { box-shadow:none !important; }
+.filtro-fila-1, .cf-info {
+  border-color:var(--v-borde) !important;
+  box-shadow:var(--v-filo), var(--v-sombra) !important;
+}
+.cf-abrir { box-shadow:none; }
+.suite-apple-card, .eco-app, .eco-squircle { border-color:var(--v-borde); }
+.eco-app:hover {
+  border-color:rgba(255,255,255,.16);
+  box-shadow:var(--v-filo), 0 22px 48px -22px rgba(0,0,0,.75);
+}
+.eco-squircle, .eco-app:hover .eco-squircle { box-shadow:inset 0 1px 0 rgba(255,255,255,.16); }
+.eco-squircle img, .sa-kicker img { filter:none; }
+.eco-squircle i { text-shadow:none; }
+.sa-media .ventana { box-shadow:0 46px 96px -22px rgba(0,0,0,.92), inset 0 1px 0 rgba(255,255,255,1); }
+.sa-media .ventana:hover { box-shadow:0 52px 110px -24px rgba(0,0,0,.95); }
+.enlace.vidrio:hover, .datos-caja.vidrio:hover {
+  border-color:rgba(255,255,255,.16) !important;
+  box-shadow:var(--v-filo), var(--v-sombra) !important;
+}
+.util img, .util:hover img { filter:none !important; }
+.util.negativo img, .util.negativo:hover img { filter:invert(1) brightness(1.1) !important; }
+.hito .escudo img, .hito.foco .escudo img { filter:drop-shadow(0 3px 12px rgba(0,0,0,.65)); }
+.hito .marca-estado { border-color:var(--linea) !important; }
+
 </style>
 <script>
 /* Va aqui, en el `head`, y no con el resto del JS: decidir el tema despues
@@ -2358,26 +2299,20 @@ a.eco-app:hover .eco-ir { opacity:1; transform:translateX(3px); }
 
 <div class="avance" id="avance"></div>
 
-<header class="barra vidrio" id="barra">
-  <a href="#inicio" class="marca" data-reiniciar aria-label="STICK INDUSTRIES — volver al inicio">
-    <svg class="iso" viewBox="2645 592 1020 1020" fill="currentColor" aria-hidden="true"><path d="M 2784.0 1401.4 L 2776.0 1402.9 L 2760.0 1402.9 L 2756.0 1402.3 L 2753.8 1400.0 L 2792.0 1362.6 L 2948.0 1216.4 L 3359.5 820.0 L 3356.0 817.2 L 3304.0 817.0 L 2750.4 817.1 L 2750.4 802.2 L 3540.0 802.1 L 3556.0 802.3 L 3560.3 804.0 L 3440.0 895.3 L 2784.0 1401.4 Z"/></svg>
-    <span class="rotulo">STICK INDUSTRIES</span>
-  </a>
-  <nav class="menu" id="menu">
-    <span class="gota" id="gota"></span>
-    <a href="#inicio" data-reiniciar>Inicio</a>
-    <a href="#proyectos">Proyectos</a>
-    <a href="#sobre">Sobre mí</a>
-    <a href="#suite">Suite</a>
-    <a href="#contacto">Contacto</a>
-  </nav>
-  <!-- El unico control que no es navegacion. En el telefono la barra se
-       queda reducida a este disco. -->
-</header>
+<!-- EL RIEL (G17 del STICK UI SYSTEM): la navegacion en computador y tableta.
+     El mismo dock de vidrio del telefono, de pie y flotando a la izquierda.
+     Aqui va solo la lista de secciones; el icono y el rotulo de cada una los
+     escribe el JS, que tambien arma el dock del telefono a partir de esta
+     misma lista, para que no haya dos que se puedan desincronizar. -->
+<nav class="menu riel glass-dock" id="menu" aria-label="Secciones">
+  <span class="riel-pildora" id="gota"></span>
+  <a href="#inicio" data-reiniciar>Inicio</a>
+  <a href="#proyectos">Proyectos</a>
+  <a href="#sobre">Sobre mí</a>
+  <a href="#suite">Suite</a>
+  <a href="#contacto">Contacto</a>
+</nav>
 
-<!-- La navegacion del telefono. Se escribe desde el JS a partir de los
-     mismos enlaces de la barra de arriba, para que no haya dos listas de
-     secciones que se puedan desincronizar. -->
 <nav class="fono-nav glass-dock" id="fono-nav" aria-label="Navegación principal"></nav>
 
 <div class="mascara-marca">
@@ -2620,7 +2555,6 @@ a.eco-app:hover .eco-ir { opacity:1; transform:translateX(3px); }
 </div>
 
 
-<script src="assets/estrellas.js"></script>
 <script>
 /* =================================================================
    CONTACTO
@@ -2990,55 +2924,107 @@ repartir(document.getElementById('titular'), 'PORTAFOLIO', 1.2, .06);
 
 
 /* =================================================================
-   LA ESTELA — fondo de toda la pagina
+   LA GALAXIA — fondo de toda la pagina (v40)
 
-   Un lienzo fijo detras del contenido (el mismo shader de assets/seda.js).
-   NO ES INTERACTIVA: su movimiento depende solo del tiempo. El desplazamiento,
-   el puntero y las secciones no le dicen nada —ni su posicion, ni su corriente,
-   ni su brillo—, asi que se ve igual de viva en cualquier lugar de la pagina.
-   Unicas dos concesiones, ninguna de comportamiento: mas tenue en claro, y
-   se pausa con la pestaña oculta o con una capa abierta. Con movimiento
-   reducido pinta un fotograma y no anima.
+   Un lienzo fijo detras del contenido que se pinta UNA VEZ: una banda
+   tenue en diagonal (la Via Lactea, reducida a una mancha de luz) y
+   estrellas finas, mas juntas sobre la banda. NO SE MUEVE: no hay bucle
+   de animacion, asi que no gasta nada mientras se lee la pagina.
+   Solo se repinta en dos casos: al cambiar el ancho de la ventana, y al
+   cambiar el filtro de disciplina, cuando la banda funde su tinte hacia
+   el color nuevo durante medio segundo.
+   Las estrellas salen de un generador con semilla fija: son siempre las
+   mismas, no cambian de sitio entre visitas.
    ================================================================= */
 (() => {
   const c = document.getElementById('seda-fondo');
-  if (!c || typeof crearFondoEstrellas !== 'function') return;
+  const ctx = c && c.getContext('2d');
+  if (!ctx) { if (c) c.remove(); return; }
   const html = document.documentElement;
-  const esClaro = () => html.classList.contains('claro');
-  let s = null;
-  try { s = crearFondoEstrellas(c, { claro: false }); } catch (e) { s = null; }
-  if (!s) { c.remove(); return; }
-  new MutationObserver(() => { s.claro = esClaro(); if (quieto()) pintarFijo(); })
-    .observe(html, { attributes:true, attributeFilter:['class'] });
-
-  const t0 = performance.now();
-  let id = 0, ultimoPintado = 0;
-  const intensidad = () => html.classList.contains('puerta') ? 1.05 : (0.96);
-  const pintarFijo = () => { s.tam(); s.pintar(3.2, intensidad(), 0); };
-
-  if (typeof ResizeObserver === 'function') {
-    new ResizeObserver(() => s.tam()).observe(c);
-  } else {
-    addEventListener('resize', () => s.tam(), { passive:true });
-  }
-
-  const cuadro = (ahora) => {
-    id = 0;
-    if (document.hidden) return;
-    if (!document.body.classList.contains('bloqueado') && ahora - ultimoPintado >= 24) {
-      ultimoPintado = ahora;
-      s.pintar((ahora - t0) / 1000, intensidad(), 0);
-    }
-    id = requestAnimationFrame(cuadro);
+  const ANGULO = -0.5;                       /* inclinacion de la banda, en radianes */
+  const azar = (semilla) => () => {          /* mulberry32: azar repetible */
+    semilla = (semilla + 0x6D2B79F5) | 0;
+    let t = Math.imul(semilla ^ (semilla >>> 15), 1 | semilla);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-  const arrancar = () => { if (!id) id = requestAnimationFrame(cuadro); };
+  const leerTinte = () => {
+    const v = getComputedStyle(html).getPropertyValue('--acento-rgb').split(',').map(Number);
+    return v.length === 3 && v.every(n => n >= 0) ? v : [228, 230, 239];
+  };
 
-  if (quieto()) { pintarFijo(); addEventListener('resize', pintarFijo); }
-  else {
-    s.tam();
-    arrancar();
-    document.addEventListener('visibilitychange', arrancar);
+  const cielo = document.createElement('canvas');   /* las estrellas, pintadas una vez */
+  let w = 0, h = 0, dpr = 1, tinte = leerTinte();
+  const banda = () => {
+    const largo = Math.hypot(w, h) * .72;
+    return { cx: w * .6, cy: h * .44, largo, ancho: Math.max(h * .19, 130) };
+  };
+
+  function pintarCielo() {
+    cielo.width = c.width; cielo.height = c.height;
+    const k = cielo.getContext('2d');
+    k.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const r = azar(40), b = banda();
+    const cos = Math.cos(ANGULO), sin = Math.sin(ANGULO);
+    const total = Math.round(Math.min(1100, (w * h) / 2300));
+    for (let i = 0; i < total; i++) {
+      let x, y;
+      if (r() < .5) {                        /* sobre la banda: a lo largo, uniforme; a lo ancho, en campana */
+        const u = (r() * 2 - 1) * b.largo;
+        const v = ((r() + r() + r()) / 1.5 - 1) * b.ancho;
+        x = b.cx + u * cos - v * sin; y = b.cy + u * sin + v * cos;
+      } else { x = r() * w; y = r() * h; }
+      const grande = r() > .93;
+      const radio = grande ? .85 + r() * .5 : .4 + r() * .4;
+      const alfa  = grande ? .55 + r() * .35 : .10 + r() * r() * .5;
+      k.fillStyle = `rgba(255,255,255,${alfa.toFixed(3)})`;
+      k.beginPath(); k.arc(x, y, radio, 0, 6.2832); k.fill();
+    }
   }
+
+  function componer() {
+    const b = banda();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.save();
+    ctx.translate(b.cx, b.cy); ctx.rotate(ANGULO); ctx.scale(1, b.ancho / b.largo);
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, b.largo);
+    const rgb = tinte.map(Math.round).join(',');
+    g.addColorStop(0,   `rgba(${rgb},.095)`);
+    g.addColorStop(.4,  `rgba(${rgb},.045)`);
+    g.addColorStop(1,   `rgba(${rgb},0)`);
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, b.largo, 0, 6.2832); ctx.fill();
+    ctx.restore();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(cielo, 0, 0);
+  }
+
+  function medir() {
+    const nw = c.clientWidth, nh = c.clientHeight;
+    if (nw === w && nh === h) return;
+    w = nw; h = nh; dpr = Math.min(devicePixelRatio || 1, 2);
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    pintarCielo(); componer();
+  }
+  let espera = 0;
+  addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(medir, 120); }, { passive:true });
+  medir();
+
+  /* El tinte de la banda acompaña al filtro: funde de un color a otro */
+  let cuadro = 0;
+  addEventListener('filtroCambiado', () => requestAnimationFrame(() => {
+    const desde = tinte.slice(), hasta = leerTinte(), t0 = performance.now();
+    cancelAnimationFrame(cuadro);
+    if (quieto()) { tinte = hasta; componer(); return; }
+    const paso = (ahora) => {
+      const p = Math.min(1, (ahora - t0) / 550), e = 1 - Math.pow(1 - p, 3);
+      tinte = desde.map((d, i) => d + (hasta[i] - d) * e);
+      componer();
+      if (p < 1) cuadro = requestAnimationFrame(paso);
+    };
+    cuadro = requestAnimationFrame(paso);
+  }));
 })();
 
 document.querySelectorAll('.palabras').forEach(t => {
@@ -3086,6 +3072,19 @@ document.getElementById('fono-nav').innerHTML =
            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DIBUJOS[href] || ''}</svg>
     </a>`;
   }).join('');
+
+/* EL RIEL del computador se viste con los mismos dibujos: icono solo, y el
+   nombre en un rotulo que sale al pasar el cursor (G17 del STICK UI SYSTEM).
+   Va DESPUES de armar el dock, que lee el nombre del texto del enlace. */
+document.querySelectorAll('.menu a').forEach(a => {
+  const nombre = a.textContent.trim();
+  a.classList.add('riel-boton');
+  a.setAttribute('aria-label', nombre);
+  a.innerHTML =
+    `<svg class="riel-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DIBUJOS[a.getAttribute('href')] || ''}</svg>
+     <span class="riel-rotulo">${nombre}</span>`;
+});
 
 /* =================================================================
    EL TEMA
@@ -4117,7 +4116,6 @@ addEventListener('pointerup', () => { raton = null; visor.classList.remove('arra
    DESPLAZAMIENTO
    ================================================================= */
 const avance    = document.getElementById('avance');
-const barra     = document.getElementById('barra');
 const menu      = document.getElementById('menu');
 const gota      = document.getElementById('gota');
 const campo     = document.querySelector('.campo');
@@ -4130,21 +4128,17 @@ const secciones = [...document.querySelectorAll('#inicio, #proyectos, #sobre, #s
 const enlacesMenu = [...document.querySelectorAll('.menu a, .fono-nav a')];
 const laminaImg = document.getElementById('render-inicio');
 
-/* El indicador liquido se coloca bajo el enlace activo */
-/* Se mide con offsetLeft y no con getBoundingClientRect: la barra se
-   escala al encogerse, y las medidas de pantalla ya vienen escaladas
-   mientras que la gota vive dentro de esa misma escala. Mezclarlas
-   dejaba el indicador corrido. */
-function moverGota(a) {
-  if (!a) { menu.classList.remove('viva'); return; }
-  gota.style.width = `${a.offsetWidth}px`;
-  gota.style.transform = `translateX(${a.offsetLeft}px)`;
+/* La pildora blanca del riel: UNA sola, que viaja a la seccion activa. No
+   sigue al puntero (igual que en las apps): solo marca donde se esta. Se
+   mide con offsetTop, que no depende de transformaciones. */
+function moverGota(a, inmediato) {
+  if (!a || a.offsetHeight === 0) { menu.classList.remove('viva'); return; }
+  if (inmediato) gota.style.transition = 'none';
+  gota.style.transform = `translate3d(0, ${a.offsetTop}px, 0)`;
   menu.classList.add('viva');
+  if (inmediato) { void gota.offsetWidth; gota.style.transition = ''; }
 }
-/* Solo los enlaces de la barra de arriba: la gota vive dentro de `.menu` y
-   mide contra el, asi que pasarle un enlace del dock la dejaba corrida. */
-document.querySelectorAll('.menu a').forEach(a => a.addEventListener('pointerenter', () => moverGota(a)));
-menu.addEventListener('pointerleave', () => moverGota(document.querySelector('.menu a.activo')));
+addEventListener('resize', () => moverGota(document.querySelector('.menu a.activo'), true), { passive:true });
 
 /* La pildora del dock, copiada de la §8.4 del STICK UI SYSTEM —la que esta
    escrita para apps sin React—. NO sigue al puntero: en el telefono no hay
@@ -4175,7 +4169,7 @@ addEventListener('resize', () => renderDock(true), { passive:true });
    inicial. */
 function resaltar(activa, inmediato) {
   enlacesMenu.forEach(a => a.classList.toggle('activo', a.getAttribute('href') === '#' + activa));
-  moverGota(document.querySelector('.menu a.activo'));
+  moverGota(document.querySelector('.menu a.activo'), inmediato);
   renderDock(inmediato);
 }
 
@@ -4212,7 +4206,6 @@ addEventListener('scroll', () => {
 
     avance.style.transform = `scaleX(${Math.min(1, y / altoDoc)})`;
     campo.style.transform = `translate3d(0, ${Math.min(y * .06, 380).toFixed(1)}px, 0)`;
-    barra.classList.toggle('compacta', y > innerHeight * .6);
     if (laminaImg && y < innerHeight * 1.2) {
       laminaImg.style.translate = `0 ${(y * .18).toFixed(1)}px`;
     }
@@ -4339,7 +4332,8 @@ function pintarSubfiltro() {
     } else if (discActual === 'estructural') {
       filaSub.innerHTML = `<div class="est-cinta-info"><span class="est-dot"></span>Ingeniería Estructural · NSR-10 · Revit · ETABS · ATLAS · ${EST_LIST.length} proyectos</div>`;
     } else {
-      filaSub.innerHTML = `<span class="mono" style="font-size:.58rem; letter-spacing:.14em; color:var(--debil); text-transform:uppercase">Mostrando ${PROYECTOS_UNIFICADOS.length} proyectos (${ARQ_LIST.length} Arquitectura + ${EST_LIST.length} Estructuras)</span>`;
+      /* En «Todos» la fila va vacia: los conteos ya estan en el propio filtro. */
+      filaSub.innerHTML = '';
     }
     filaSub.classList.remove('cambiando');
   }, 120);

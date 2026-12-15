@@ -6,22 +6,23 @@ CV interactiva y portafolio de visualización arquitectónica.
 > de Kevin Gil como ingeniero civil y visualizador, bajo la marca
 > **STICK INDUSTRIES**.
 
-## Estado actual (resumen al 2026-12-13)
+## Estado actual (resumen al 2026-12-14)
 **Qué es:** CV interactiva y portafolio web de visualización arquitectónica y proyectos estructurales de Kevin Gil (ingeniero civil), bajo su marca personal **STICK INDUSTRIES**. Sitio estático autónomo sin dependencias externas.
-**Versión y fecha:** **v39** (2026-12-06), commit `4d77c2d` en `main` (`v39: fondo de galaxia realista en negro y grises...`), publicado en GitHub Pages (`ZafiroSad/PORTAFOLIO`). Hay ajustes locales sin confirmar en `CLAUDE.md`, `index.html` y `herramientas/`.
+**Versión y fecha:** publicada la **v39** (2026-12-06, commit `4d77c2d`). En local, **v40 «más simple» (2026-12-14) SIN CONFIRMAR NI PUBLICAR**: riel lateral, galaxia quieta y menos brillo; espera la revisión del Señor Stick antes de `commit` y `push`.
 **Dónde está cada cosa:**
-- `index.html`: sitio completo (HTML, CSS y JS en un solo archivo) junto al fondo 3D de galaxia en `assets/estrellas.js`.
+- `index.html`: sitio completo (HTML, CSS y JS en un solo archivo), incluido el fondo de galaxia (v40). `assets/estrellas.js` y `assets/seda.js` ya no se cargan (siguen en disco).
 - `assets/`, `compartir/` y `p/<slug>/`: recursos (`renders/`, `video/`, `logos/`, `suite/`, `marca/`), entregables (`kevin-gil-cv.pdf`, `qr-portafolio.png`, `reel-vertical.mp4`) y fichas compartibles por proyecto.
 - `herramientas/`: scripts de mantenimiento (`preparar-enlaces.mjs`, `preparar-tallas.py`, `preparar-suite.py`, `preparar-laminas.py`, `preparar-marca.py`, `preparar-og.py`, `vectorizar-logo.py`, `servir.py`).
 - Prueba local: `python herramientas/servir.py` (`http://localhost:8899`, soporta *Range requests* para el reel de video; `python -m http.server 8899` sirve estáticos sin video).
 - Despliegue: rama `main` publicada directo en GitHub Pages (`https://zafirosad.github.io/PORTAFOLIO/`).
 **Decisiones vigentes que no se re-litigan:**
-- **Modo oscuro único estilo Apple:** sin modo claro; fuente Century Gothic, barra superior de 74 px y fondo de galaxia en negro y grises (`assets/estrellas.js`) limitado a ~35 FPS para rendimiento en Chrome.
+- **Modo oscuro único estilo Apple:** sin modo claro; fuente Century Gothic. **Desde la v40 no hay barra superior:** la navegación es el riel lateral de las apps (G17 del UI SYSTEM) desde 701 px y el dock abajo en el teléfono; el fondo es una galaxia plana y quieta (grafito `#070708`, banda diagonal tenue, estrellas finas), sin bucle de animación.
 - **Coverflow unificado y color por disciplina:** Proyectos y Estructuras comparten coverflow 3D centrado con filtro jerárquico que tiñe la interfaz (`Todos` neutro, `Arquitectura` `#dcc3a1`, `Estructuras` `#38bdf8`).
 - **Identidad, trayecto y privacidad:** firma STICK INDUSTRIES / Kevin Gil; fuera mezanine, certificado Inglés B2 y nombres de terceros o marcas ajenas en láminas y recorridos; contacto codificado en base64 y `.vcf` al vuelo.
 - **STICK SUITE y hoja de vida:** ATLAS y STICK PRO destacadas en ventanas estilo macOS claro con capturas rotativas (deroga «icono, nunca captura» solo para ambas) y el resto en rejilla de 4 columnas; CV en su formato Word (`compartir/kevin-gil-cv.pdf`).
 - **Reglas técnicas vigentes:** cifras calculadas desde el catálogo, `<video>` del reel creado solo al abrirlo y láminas estructurales tratadas sobre negro en `preparar-laminas.py` (sin pantallazos).
 **Pendientes:**
+- **v40:** que el Señor Stick la revise en `http://localhost:8899`; con su visto bueno, `commit` + `push`. Decidir si se borran `assets/estrellas.js` y `assets/seda.js`, ya sin uso.
 - Decidir si se implementa una de las 3 propuestas con IA planteadas (buscador por intención `⌘K`, asistente con su información o cotizador de alcance).
 - Exportar vistas realistas propias desde Revit con StickAPI para sustituir la imagen `01` de Gambita y Lote 132, si se desea reemplazar las láminas tratadas.
 - Definir qué hacer con archivos heredados sin enlazar en disco (`assets/producto/pindi-*.webp`, renders sin usar en `assets/renders` y recorridos con marcas ajenas en `assets/video/`).
@@ -29,6 +30,27 @@ CV interactiva y portafolio de visualización arquitectónica.
 > Resumen hecho con AGY y revisado por Claude Code (2026-12-13). El historial completo sigue debajo: buscar con Grep, no leerlo entero.
 
 ## Estado (detalle)
+
+**v40 — «más simple» (EN LOCAL, sin commit, 2026-12-14).** Pedido del Señor Stick: se sentía
+sobrecargado; lo quiere más sencillo, más Apple, con la barra como en las apps de la v5 del
+UI SYSTEM y un fondo más plano que conserve la esencia de galaxia.
+- **Riel lateral (G17)** en lugar de la barra superior: `<nav class="menu riel glass-dock" id="menu">`
+  con solo la lista de secciones; el JS le pone icono y rótulo (los mismos `DIBUJOS` del dock) y
+  una sola píldora blanca (`#gota`, `.riel-pildora`) que viaja a la sección activa, sin seguir al
+  puntero y sin rebote (`--curva: cubic-bezier(.32,.72,0,1)`; la píldora del dock usa la misma).
+  Se aparta con `body.bloqueado`. El rótulo «STICK INDUSTRIES» de la barra desaparece: la firma
+  queda en la entrada, la portada y el pie. `--barra` ya no es un alto de barra sino el aire
+  superior de las secciones (1.5rem); `--margen` reserva 92 px para el riel desde 701 px.
+- **Fondo:** lienzo `#seda-fondo` pintado UNA vez por el script «LA GALAXIA» (dentro de
+  `index.html`): banda diagonal tenue y ~1 000 estrellas de semilla fija. Sin bucle; solo
+  repinta al cambiar de tamaño y funde el tinte de la banda 0,55 s al cambiar el filtro.
+- **Menos brillo:** vidrio ahumado de la v4 (`--v-*`), base `#070708`; fuera los resplandores y
+  bordes de color alrededor de filtro, tarjetas, iconos de apps y logos; fuera la línea de avance
+  superior y el texto «Mostrando N proyectos…». El color por disciplina sigue tiñendo lo activo.
+- Se borraron las reglas CSS de `.barra`, `.marca`, `.menu` horizontal y `.tema`. Todo lo nuevo
+  está en el bloque «v40 — MAS SIMPLE» al final del `<style>`.
+- Probado en local a 800, 1024 y 1440 px y a 375 px (dock): entrada, cinco secciones, filtro,
+  ficha de proyecto; consola sin errores.
 
 **v39 — rediseño estilo Apple con fondo de galaxia (PUBLICADO, commit `4d77c2d`, 2026-12-06).**
 Publicado en https://zafirosad.github.io/PORTAFOLIO/, repositorio público
