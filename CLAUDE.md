@@ -1575,3 +1575,7 @@ las fichas. No es un fallo del sitio: en GitHub Pages funcionan. Para probarlos
 en local hace falta un servidor que responda 206.
 
 Desde el teléfono, con el PC en la misma red Wi-Fi: `http://192.168.0.103:8899`
+
+
+## 2026-12-17 — Mudanza a stick-industries
+El repo pasó a la organización `stick-industries` (orden del Señor Stick: todo lo de GitHub Pages va ahí). Dirección nueva: **https://stick-industries.github.io/PORTAFOLIO/**; la vieja redirige. Todos los enlaces (canónicos, sitemap, robots, fichas `p/*`, `preparar-enlaces.mjs`) apuntan a la org nueva y STICK LIFE a `https://sticklife.vercel.app/`. Publicado y verificado. `AGY.md` revisado: sus dos entradas ya estaban integradas; queda sin versionar (repo público).
