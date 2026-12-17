@@ -20,7 +20,7 @@ import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const SITIO = 'https://zafirosad.github.io/PORTAFOLIO';
+const SITIO = 'https://stick-industries.github.io/PORTAFOLIO';
 const DESTINO = resolve(RAIZ, 'p');
 
 /** Lee los dos arreglos del catalogo del propio index.html. */

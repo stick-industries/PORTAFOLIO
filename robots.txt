@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://zafirosad.github.io/PORTAFOLIO/sitemap.xml
+Sitemap: https://stick-industries.github.io/PORTAFOLIO/sitemap.xml
