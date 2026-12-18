@@ -1,97 +1,63 @@
 # -*- coding: utf-8 -*-
 """
-Deriva del logotipo maestro todas las piezas de marca que usa el sitio.
+Trae al sitio las piezas de la marca STICK INDUSTRIES v1.1 (2026-12-18).
 
-Entra `assets/marca/stick-industries.svg` (lo produce vectorizar-logo.py) y salen:
+La fuente de verdad de la marca es la carpeta madre `99. MARCA` (este repo vive
+dentro de ella): de alli salen, ya dibujadas, el logo limpio, el isotipo y los
+iconos. Aqui solo se copian y se adaptan al sitio; no se redibuja nada.
 
-  isotipo.svg        la flecha sola, sin fondo, en currentColor
-  favicon.svg        el isotipo en claro sobre una tarjeta grafito redondeada
-  favicon-32.png     para pestanas viejas que no leen SVG
-  favicon-180.png    icono de pantalla de inicio en iOS
-  favicon-512.png    icono de instalacion (PWA / Android)
+  assets/marca/stick-industries.svg   logo maestro (ids logo-flecha, logo-stick,
+                                      logo-industries) en currentColor
+  assets/marca/isotipo.svg            la flecha sola, en currentColor
+  assets/marca/isotipo-claro.svg      la flecha sola, en blanco
+  assets/marca/favicon.svg            la flecha en blanco sobre loseta grafito
+  assets/marca/favicon-32/180/512.png los mismos iconos en PNG
+  index.html                          el logo incrustado de la entrada (#logo-vivo)
 
-Por que un isotipo aparte: el logotipo entero mide 4176 x 1150 y a 32 px se
-convierte en un pelo horizontal ilegible. El isotipo es la flecha con la cola
-CORTADA — no recortada por el borde del cuadro, que se lee como accidente, sino
-cortada de verdad en el poligono (algoritmo de Sutherland-Hodgman) para que
-termine en un canto recto dentro del encuadre.
+Despues: `python herramientas/preparar-og.py` para la imagen de enlaces.
 """
 from pathlib import Path
+import json
 import re
+import shutil
 
-import cairosvg
+RAIZ = Path(__file__).resolve().parent.parent
+MARCA = RAIZ.parent                       # 99. MARCA
+SALIDA = RAIZ / "assets" / "marca"
+LOGO = json.loads((MARCA / "07. FUENTE" / "logo-limpio.json").read_text(encoding="utf-8"))
+SVG = MARCA / "01. LOGOS" / "01. SVG"
+ICONOS = MARCA / "04. ICONOS"
 
-BASE = Path(__file__).resolve().parent.parent / "assets" / "marca"
-MAESTRO = BASE / "stick-industries.svg"
+# 1. logo maestro
+maestro = (
+    f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{LOGO["viewBox"]}" fill="currentColor">\n'
+    f'  <path id="logo-flecha" fill-rule="evenodd" d="{LOGO["flecha"]}"/>\n'
+    f'  <path id="logo-stick" fill-rule="evenodd" d="{LOGO["stick"]}"/>\n'
+    f'  <path id="logo-industries" fill-rule="evenodd" d="{LOGO["industries"]}"/>\n'
+    "</svg>\n")
+(SALIDA / "stick-industries.svg").write_text(maestro, encoding="utf-8")
 
-# Donde se corta la cola, en FRACCION del ancho del logo — no en pixeles.
-# Asi el isotipo sigue saliendo igual si el logotipo cambia de proporciones,
-# que es exactamente lo que paso al actualizarlo.
-CORTE_REL = 0.77
-MARGEN = 1.26           # aire alrededor del isotipo dentro del cuadrado
-GRAFITO = "#15161b"     # la base del sitio; el favicon es una tarjeta de ese tono
-CLARO = "#f2f2f2"
+# 2. isotipo (la flecha sola) en currentColor y en blanco
+# (con width/height: sin tamano propio, un <img> lo toma como 0 x 0)
+def con_tamano(t):
+    return t.replace('<svg xmlns="http://www.w3.org/2000/svg"',
+                     '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="660"', 1)
+iso = (SVG / "04-isotipo-grafito.svg").read_text(encoding="utf-8")
+(SALIDA / "isotipo.svg").write_text(con_tamano(iso.replace("#1E1F1F", "currentColor")), encoding="utf-8")
+claro = (SVG / "04-isotipo-blanco.svg").read_text(encoding="utf-8")
+(SALIDA / "isotipo-claro.svg").write_text(con_tamano(claro), encoding="utf-8")
 
+# 3. favicons
+shutil.copyfile(ICONOS / "favicon.svg", SALIDA / "favicon.svg")
+for n in (32, 180, 512):
+    shutil.copyfile(ICONOS / f"icono-redondeado-{n}.png", SALIDA / f"favicon-{n}.png")
 
-def flecha() -> list[tuple[float, float]]:
-    """Puntos del path `logo-flecha` del maestro."""
-    # El espacio antes de la d importa: sin el, el patron encaja tambien dentro
-    # de id="logo-flecha" y devuelve ese texto como si fuera geometria.
-    texto = MAESTRO.read_text(encoding="utf-8")
-    d = re.search(r'id="logo-flecha"[^>]*\sd="([^"]+)"', texto).group(1)
-    ancho = float(re.search(r'viewBox="0 0 ([\d.]+)', texto).group(1))
-    puntos = [(float(a), float(b)) for a, b in re.findall(r"(-?[\d.]+) (-?[\d.]+)", d)]
-    return puntos, ancho * CORTE_REL
-
-
-def recorta_izquierda(poly, x_corte):
-    """Deja del poligono solo lo que queda a la derecha de x_corte."""
-    salida = []
-    n = len(poly)
-    for i in range(n):
-        a, b = poly[i], poly[(i + 1) % n]
-        da, db = a[0] - x_corte, b[0] - x_corte
-        if da >= 0:
-            salida.append(a)
-        if (da >= 0) != (db >= 0):          # la arista cruza la linea de corte
-            t = da / (da - db)
-            salida.append((x_corte, a[1] + t * (b[1] - a[1])))
-    return salida
-
-
-def main() -> None:
-    puntos, corte = flecha()
-    p = recorta_izquierda(puntos, corte)
-    xs = [q[0] for q in p]
-    ys = [q[1] for q in p]
-    lado = max(max(xs) - min(xs), max(ys) - min(ys)) * MARGEN
-    cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
-    x0, y0 = cx - lado / 2, cy - lado / 2
-    vb = f"{x0:.0f} {y0:.0f} {lado:.0f} {lado:.0f}"
-    d = "M " + " L ".join(f"{a:.1f} {b:.1f}" for a, b in p) + " Z"
-
-    iso = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}" fill="currentColor">'
-           f'<path d="{d}"/></svg>\n')
-    (BASE / "isotipo.svg").write_text(iso, encoding="utf-8")
-
-    # Version con el color escrito: dentro de un <img> el SVG es un documento
-    # aparte y `currentColor` no hereda nada, asi que saldria negro.
-    (BASE / "isotipo-claro.svg").write_text(
-        iso.replace('fill="currentColor"', f'fill="{CLARO}"'), encoding="utf-8")
-
-    favi = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}">'
-            f'<rect x="{x0:.0f}" y="{y0:.0f}" width="{lado:.0f}" height="{lado:.0f}" '
-            f'rx="{lado * 0.19:.0f}" fill="{GRAFITO}"/>'
-            f'<path fill="{CLARO}" d="{d}"/></svg>\n')
-    (BASE / "favicon.svg").write_text(favi, encoding="utf-8")
-
-    for px in (32, 180, 512):
-        cairosvg.svg2png(bytestring=favi.encode(), write_to=str(BASE / f"favicon-{px}.png"),
-                         output_width=px, output_height=px)
-
-    for f in sorted(BASE.glob("favicon*")) + sorted(BASE.glob("isotipo*")):
-        print(f"{f.name:22s} {f.stat().st_size / 1024:6.1f} KB")
-
-
-if __name__ == "__main__":
-    main()
+# 4. logo incrustado en la entrada del sitio
+html = RAIZ / "index.html"
+t = html.read_text(encoding="utf-8")
+for clase, clave in (("f-flecha", "flecha"), ("f-stick", "stick"), ("f-industries", "industries")):
+    patron = re.compile(r'(<path class="' + clase + r'"\s+fill-rule="evenodd" d=")[^"]*(")')
+    t, n = patron.subn(lambda m: m.group(1) + LOGO[clave] + m.group(2), t)
+    assert n == 1, f"{clase}: {n} coincidencias"
+html.write_text(t, encoding="utf-8")
+print("marca v1.1 lista en", SALIDA)

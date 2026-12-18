@@ -1119,15 +1119,18 @@ PORTAFOLIO/
 
 ### La marca
 
-Del logo solo existe un PNG de 1774 x 887 px, sin vector — y ya se ha
-actualizado una vez, así que esto se vuelve a correr cuando llegue otro. Todo
-lo demás sale de ahí, en tres pasos encadenados:
+**Desde el 2026-12-18 la marca sale de la identidad v1.1 de la carpeta madre
+`99. MARCA`** (su `CLAUDE.md` manda): logo redibujado limpio, isotipo = la flecha
+entera, favicon = flecha blanca sobre loseta Grafito STICK `#1E1F1F`. Dos pasos:
 
 ```powershell
-python herramientas/vectorizar-logo.py    # PNG -> assets/marca/stick-industries.svg
-python herramientas/preparar-marca.py     # SVG -> isotipo y favicons
+python herramientas/preparar-marca.py     # 99. MARCA -> logo maestro, isotipo, favicons y el logo incrustado de index.html
 python herramientas/preparar-og.py        # SVG + render -> og.jpg
 ```
+
+`vectorizar-logo.py` queda solo como historia (trazaba el PNG viejo; ya no se
+corre). Lo que sigue sobre el corte del isotipo y el favicon de cola cortada es
+de la marca anterior.
 
 | Archivo | Qué es | Dónde se usa |
 |---|---|---|
@@ -1576,6 +1579,15 @@ en local hace falta un servidor que responda 206.
 
 Desde el teléfono, con el PC en la misma red Wi-Fi: `http://192.168.0.103:8899`
 
+
+## 2026-12-18 — Logo nuevo (marca v1.1)
+Pedido del Señor Stick. `preparar-marca.py` reescrito: toma de `99. MARCA` el logo limpio
+(`07. FUENTE\logo-limpio.json`, mismo `viewBox 0 0 3572 1412`, así que la animación de la entrada no
+cambió), el isotipo (`01. LOGOS\01. SVG\04-isotipo-*`, con `width/height` puestos para que un `<img>` no
+lo tome como 0 × 0) y los iconos (`04. ICONOS`). Regenerados `stick-industries.svg`, `isotipo*.svg`,
+`favicon.svg`, `favicon-32/180/512.png`, el `#logo-vivo` de `index.html` y `og.jpg`. Verificado: la
+entrada dibuja el logo nuevo sin errores de consola; isotipo, favicons y og revisados renderizados.
+Las dos piezas del reel (proyecto de video aparte) siguen con el logo viejo.
 
 ## 2026-12-17 — Mudanza a stick-industries
 El repo pasó a la organización `stick-industries` (orden del Señor Stick: todo lo de GitHub Pages va ahí). Dirección nueva: **https://stick-industries.github.io/PORTAFOLIO/**; la vieja redirige. Todos los enlaces (canónicos, sitemap, robots, fichas `p/*`, `preparar-enlaces.mjs`) apuntan a la org nueva y STICK LIFE a `https://sticklife.vercel.app/`. Publicado y verificado. `AGY.md` revisado: sus dos entradas ya estaban integradas; queda sin versionar (repo público).
