@@ -1583,7 +1583,7 @@ Desde el teléfono, con el PC en la misma red Wi-Fi: `http://192.168.0.103:8899`
 ## 2026-12-18 — Logo nuevo (marca v1.1)
 Pedido del Señor Stick. `preparar-marca.py` reescrito: toma de `99. MARCA` el logo limpio
 (`07. FUENTE\logo-limpio.json`, mismo `viewBox 0 0 3572 1412`, así que la animación de la entrada no
-cambió), el isotipo (`01. LOGOS\01. SVG\04-isotipo-*`, con `width/height` puestos para que un `<img>` no
+cambió), el isotipo (`01. LOGOS\03. FLECHA\02. SVG`, recortado, con `width/height` puestos para que un `<img>` no
 lo tome como 0 × 0) y los iconos (`04. ICONOS`). Regenerados `stick-industries.svg`, `isotipo*.svg`,
 `favicon.svg`, `favicon-32/180/512.png`, el `#logo-vivo` de `index.html` y `og.jpg`. Verificado: la
 entrada dibuja el logo nuevo sin errores de consola; isotipo, favicons y og revisados renderizados.

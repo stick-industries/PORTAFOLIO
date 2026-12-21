@@ -25,7 +25,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 MARCA = RAIZ.parent                       # 99. MARCA
 SALIDA = RAIZ / "assets" / "marca"
 LOGO = json.loads((MARCA / "07. FUENTE" / "logo-limpio.json").read_text(encoding="utf-8"))
-SVG = MARCA / "01. LOGOS" / "01. SVG"
+SVG = MARCA / "01. LOGOS" / "03. FLECHA" / "02. SVG"
 ICONOS = MARCA / "04. ICONOS"
 
 # 1. logo maestro
@@ -39,12 +39,15 @@ maestro = (
 
 # 2. isotipo (la flecha sola) en currentColor y en blanco
 # (con width/height: sin tamano propio, un <img> lo toma como 0 x 0)
+# La flecha viene en lienzo cuadrado: aqui se recorta al rectangulo del trazo (viewBox).
 def con_tamano(t):
+    t, n = re.subn(r'viewBox="[^"]*"', 'viewBox="0 -40 1600 660"', t, count=1)
+    assert n == 1
     return t.replace('<svg xmlns="http://www.w3.org/2000/svg"',
                      '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="660"', 1)
-iso = (SVG / "04-isotipo-grafito.svg").read_text(encoding="utf-8")
+iso = (SVG / "03. FLECHA GRAFITO.svg").read_text(encoding="utf-8")
 (SALIDA / "isotipo.svg").write_text(con_tamano(iso.replace("#1E1F1F", "currentColor")), encoding="utf-8")
-claro = (SVG / "04-isotipo-blanco.svg").read_text(encoding="utf-8")
+claro = (SVG / "03. FLECHA BLANCO.svg").read_text(encoding="utf-8")
 (SALIDA / "isotipo-claro.svg").write_text(con_tamano(claro), encoding="utf-8")
 
 # 3. favicons
