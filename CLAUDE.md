@@ -8,7 +8,7 @@ CV interactiva y portafolio de visualización arquitectónica.
 
 ## Estado actual (2026-12-28)
 **Qué es:** portafolio web de Kevin Gil (ingeniero civil) bajo su marca personal **STICK INDUSTRIES**: proyectos de arquitectura y estructuras, y su software propio. Un solo `index.html` sin dependencias.
-**Versión:** **v41 «como las apps»** (2026-12-28), **hecha y probada en local, SIN commit ni publicar**: falta el visto bueno del Señor Stick. En línea sigue la v40 (commit `b3495fe` en `main`, https://stick-industries.github.io/PORTAFOLIO/).
+**Versión:** **v41 «como las apps»** (2026-12-28), **PUBLICADA el 2026-12-28 con su visto bueno** (commit `0f04d6c` en `main`, https://stick-industries.github.io/PORTAFOLIO/). Comprobada en línea: `VERSION` v41, eslogan nuevo, `p/gambita/` abre su ficha, sin errores de consola ni imágenes rotas.
 
 ### Qué es la v41 (pedido suyo: «mucho mejor», proyectos nuevos, aplicar el UI SYSTEM, otra vista de proyectos; libertad creativa)
 - **Se reescribió `index.html` entero** (324 KB → 147 KB) sobre el **STICK UI SYSTEM v8**. El portafolio ya está en `nucleo/apps.json` como `PORTAFOLIO`: los tramos `/* STICK … */` a `/* fin STICK */` los pone `python nucleo/copiar.py PORTAFOLIO` y **no se editan aquí**. Lo propio va después de ellos, en el bloque «PORTAFOLIO» del `<style>` y en el último `<script>`.
@@ -34,7 +34,6 @@ CV interactiva y portafolio de visualización arquitectónica.
 - Las apps que guardan datos personales no enlazan.
 
 **Pendientes:**
-- **Su revisión de la v41 y su «sí» para commit y push.**
 - **Ingeniería en un minuto** aparece como tarjeta SIN enlace al canal: confirmar con él si quiere que el portafolio lo muestre y lo enlace (el canal usa una cuenta aparte).
 - ATLAS va como «En desarrollo» con las partes ya publicadas; al unir `norte-acero` se actualiza su ficha.
 - Íconos propios para VIAS, DLI, SHELL, TV OS, DRIVE OS y SEND (hoy, sigla). Capturas de las apps nuevas.
