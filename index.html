@@ -692,11 +692,18 @@ main > section { padding-top: clamp(72px, 12vh, 128px); }
 .asoma { opacity: 0; translate: 0 26px; transition: opacity .7s ease, translate .9s var(--salida); }
 .asoma.visto { opacity: 1; translate: 0 0; }
 
+/* ── La galaxia ────────────────────────────────────────────────────────
+   Un lienzo fijo detras de todo: una banda de polvo y estrellas en varias
+   profundidades. Al desplazar la pagina se avanza por ella. Con la puerta
+   puesta sube a ser su fondo. */
+.galaxia { position: fixed; left: 0; top: 0; z-index: -1; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; }
+html.puerta-puesta .galaxia, .galaxia.sale { z-index: 119; background: var(--fondo); }
+
 /* ── La puerta ─────────────────────────────────────────────────────────
    La flecha se dibuja con luz, crece, y detras aparece STICK INDUSTRIES con
    el boton para entrar. Nunca se abre sola. */
 html.puerta-puesta { overflow: hidden; }
-.puerta { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; overflow: hidden; background: var(--fondo); color: var(--tinta); cursor: pointer; }
+.puerta { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; overflow: hidden; color: var(--tinta); cursor: pointer; }
 .puerta-logo { position: relative; width: min(74vw, 540px); aspect-ratio: 3572 / 1412; transform-origin: 50% 78.1%; }
 .puerta-logo svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .puerta-flecha { clip-path: inset(-10% 100% -10% 0); }
@@ -710,7 +717,7 @@ html.puerta-puesta { overflow: hidden; }
    Un render a pantalla completa y la palabra PORTAFOLIO, letra por letra.
    El texto va sobre la foto: blanco en los dos temas. Todo espera en pausa
    a que se abra la puerta. */
-.inicio { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 100svh; overflow: hidden; background: #0b0c0c; color: #ffffff; }
+.inicio { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 100svh; overflow: hidden; background: #0b0c0c; color: #ffffff; -webkit-mask-image: linear-gradient(#000 calc(100% - 84px), transparent); mask-image: linear-gradient(#000 calc(100% - 84px), transparent); }
 .lamina { position: absolute; inset: 0; }
 .lamina img { width: 100%; height: 100%; object-fit: cover; scale: 1.24; opacity: 0; animation: asentar 2.4s var(--salida) .1s forwards; }
 .lamina::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(9 10 10 / .88), rgb(9 10 10 / .34) 46%, rgb(9 10 10 / .16)); }
@@ -767,7 +774,19 @@ html.abierto .inicio *, html.abierto .inicio *::after { animation-play-state: ru
 .obra-sello { position: absolute; top: 12px; left: 12px; gap: 6px; background: rgb(18 19 19 / .62); color: #ffffff; }
 .obra-sello::before { content: ''; width: 6px; height: 6px; border-radius: 99px; background: var(--c); }
 @media (hover: hover) and (pointer: fine) { .obra:hover .obra-foto img, .foto:hover img { scale: 1.04; } }
-@media (max-width: 767px) { .obra:not(.grande, .ancha) .foto-pie small, .obra:not(.grande, .ancha) .obra-sello { display: none; } }
+/* En el celular el mosaico es un carrete: tarjetas altas que se pasan de lado, y debajo su avance. */
+.carril { display: none; }
+@media (max-width: 767px) {
+  .mosaico { display: flex; gap: 12px; margin-inline: -20px; padding: 4px 20px 16px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .mosaico::-webkit-scrollbar { display: none; }
+  .mosaico .obra { flex: none; width: min(82vw, 420px); aspect-ratio: 4 / 5; scroll-snap-align: center; }
+  .foto-pie { padding: 70px 18px 18px; }
+  .foto-pie b { font-size: 20px; letter-spacing: -.02em; }
+  .foto-pie small { font-size: 13px; }
+  .carril { display: flex; align-items: center; gap: 12px; margin-top: 2px; font-size: 12px; color: var(--gris); }
+  .carril i { position: relative; flex: 1; height: 3px; overflow: hidden; border-radius: 99px; background: var(--riel); }
+  .carril i::after { content: ''; position: absolute; inset: 0; border-radius: 99px; background: var(--tinta); transform-origin: left; transform: scaleX(var(--p, .08)); }
+}
 @media (min-width: 768px) {
   .mosaico { grid-template-columns: repeat(4, 1fr); grid-auto-rows: clamp(150px, 19vw, 220px); }
   .obra { grid-column: span 2; }
@@ -778,9 +797,8 @@ html.abierto .inicio *, html.abierto .inicio *::after { animation-play-state: ru
 }
 
 /* ── Software ──────────────────────────────────────────────────────────
-   Tres pesos: ATLAS y STICK PRO en una ventana de Mac con sus capturas; las
-   de todos los dias en tarjetas que abren su vista previa; el resto, en una
-   lista corta. */
+   Solo las principales: ATLAS y STICK PRO en una ventana de Mac con sus
+   capturas, y las de todos los dias en tarjetas que abren su vista previa. */
 /* El icono de cada app: glifo blanco sobre el grafito del logo, en los dos temas. */
 .icono-app { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 12px; background: #1e1f1f; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); color: #ffffff; font-size: 14px; font-weight: 700; letter-spacing: -.02em; }
 .icono-app img { width: 64%; height: 64%; object-fit: contain; }
@@ -828,13 +846,6 @@ html.abierto .inicio *, html.abierto .inicio *::after { animation-play-state: ru
 .app .nombre { font-size: 15px; }
 .app .que { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font-size: 12.5px; color: var(--gris); }
 .app .ver { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 4px; font-size: 12px; color: var(--tinta-2); }
-.otras { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 28px; }
-@media (min-width: 768px) { .otras { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.otra { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 4px; border-top: 1px solid var(--linea); text-decoration: none; }
-.otra > span:nth-child(2) { flex: 1; min-width: 0; }
-.otra b { display: block; font-size: 14px; }
-.otra small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--gris); }
-.otra .sale { flex: none; font-size: 12px; color: var(--gris); }
 
 /* ── Sobre mi ──────────────────────────────────────────────────────────
    El texto a la izquierda y, a la derecha, el trayecto como una rueda: se
@@ -847,6 +858,7 @@ html.abierto .inicio *, html.abierto .inicio *::after { animation-play-state: ru
 .bio-texto .destacado { margin-bottom: 16px; font-size: clamp(19px, 1.9vw, 25px); font-weight: 700; line-height: 1.35; letter-spacing: -.015em; color: var(--tinta); }
 .bio-texto strong { font-weight: 700; color: var(--tinta); }
 .bio-texto .btn-secondary { display: inline-flex; align-items: center; margin-top: 22px; text-decoration: none; }
+.leer { display: none; }
 .rueda-marco { position: relative; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent); }
 .rueda-eje { position: absolute; left: 46px; top: 0; bottom: 0; width: 1px; background: var(--linea-fuerte); }
 .rueda { position: relative; height: clamp(320px, 48vh, 440px); overflow-y: auto; padding: 26% 0 26% 14px; scroll-snap-type: y proximity; scrollbar-width: none; }
@@ -923,9 +935,31 @@ html.abierto .inicio *, html.abierto .inicio *::after { animation-play-state: ru
 .visor .sig svg { rotate: 180deg; }
 .visor-cuenta { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 28px); translate: -50% 0; font-size: 12.5px; color: rgb(255 255 255 / .8); }
 @media (min-width: 768px) { .visor .ant, .visor .sig { top: 50%; bottom: auto; translate: 0 -50%; } }
+
+/* ── Celular: menos recorrido y mas golpe ──────────────────────────── */
+@media (max-width: 767px) {
+  main > section { padding-top: 60px; }
+  .titulo { font-size: clamp(35px, 9.6vw, 44px); }
+  .ventanas { gap: 46px; margin: 26px 0 40px; }
+  .mac { gap: 18px; }
+  .mac .mac-media { order: -1; }
+  .mac h3 { margin: 10px 0 8px; font-size: 34px; }
+  .mac .que { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; font-size: 14.5px; }
+  .mac-cifras { margin: 16px 0 0; padding: 14px 0; }
+  .mac-partes { display: none; }
+  .mac .btn-primary { margin-top: 16px; }
+  .bio { gap: 30px; margin-top: 20px; }
+  .bio-texto:not(.abierta) .mas { display: none; }
+  .bio-texto:not(.abierta) .leer { display: inline-flex; align-items: center; min-height: 36px; margin-top: 6px; font-size: 14px; font-weight: 700; color: var(--tinta); text-decoration: underline; text-underline-offset: 4px; }
+  .rueda { height: clamp(280px, 44vh, 360px); }
+  .cifras { margin-top: 30px; }
+  .flujo { gap: 24px 18px; margin-top: 26px; padding-top: 22px; }
+  .pie { margin-top: 36px; }
+}
 </style>
 </head>
 <body>
+<canvas class="galaxia" id="galaxia" aria-hidden="true"></canvas>
 
 <!-- La puerta: la flecha se dibuja, crece y deja ver el logo. Se abre con un toque. -->
 <div class="puerta" id="puerta">
@@ -973,19 +1007,18 @@ html.abierto .inicio *, html.abierto .inicio *::after { animation-play-state: ru
       </div>
       <div class="filtros" id="filtros"></div>
       <div class="mosaico" id="mosaico"></div>
+      <p class="carril" id="carril" aria-hidden="true"><span>Deslice</span><i></i><span class="num" id="carril-n"></span></p>
     </section>
 
     <section id="s-software" aria-label="Software">
       <div class="total">
         <p class="rotulo">Software propio</p>
         <h2 class="titulo">Las herramientas que me hacían falta.</h2>
-        <p class="bajada">De ingeniería, del día a día y de mis equipos. Todas construidas por mí y en uso.</p>
+        <p class="bajada">De ingeniería y del día a día. Construidas por mí y en uso.</p>
       </div>
       <div class="ventanas" id="ventanas"></div>
       <p class="titulillo"><span>De todos los días</span><span>Toque una para ver su vista previa</span></p>
       <div class="rejilla" id="diarias"></div>
-      <p class="titulillo"><span>Otras herramientas</span></p>
-      <div class="otras" id="otras"></div>
     </section>
 
     <section id="s-sobre" aria-label="Sobre mí">
@@ -997,9 +1030,10 @@ html.abierto .inicio *, html.abierto .inicio *::after { animation-play-state: ru
         <div class="bio-texto">
           <p class="destacado">Un solo modelo digital desde el cálculo hasta la obra.</p>
           <p>Egresado de Ingeniería Civil en la UPB y en Especialización en Vías Terrestres, trabajo donde se cruzan el análisis estructural, el entorno <strong>BIM</strong> y la visualización. Cada proyecto nace de una única fuente de verdad: del mismo modelo salen las memorias, los despieces, las cantidades de obra y los renders sin retrabajos.</p>
-          <p>Modelo y detallo estructuras de concreto en Revit bajo la <strong>NSR-10</strong>, analizo en ETABS y llevo cada lámina a revisión estructural y construcción. Tras mi paso por obra como practicante residente, contrasto siempre lo que el plano ordena con lo que exige el acero en campo.</p>
-          <p>Cuando una tarea técnica se repite, la automatizo: creé <strong>ATLAS</strong> para diseñar y despiezar desde ETABS, y <strong>STICK PRO</strong>, una suite de herramientas para Revit en uso real. Aporto criterio de ingeniería y software propio.</p>
-          <a class="btn-secondary chico" href="compartir/kevin-gil-cv.pdf" download>Descargar hoja de vida</a>
+          <p class="mas">Modelo y detallo estructuras de concreto en Revit bajo la <strong>NSR-10</strong>, analizo en ETABS y llevo cada lámina a revisión estructural y construcción. Tras mi paso por obra como practicante residente, contrasto siempre lo que el plano ordena con lo que exige el acero en campo.</p>
+          <p class="mas">Cuando una tarea técnica se repite, la automatizo: creé <strong>ATLAS</strong> para diseñar y despiezar desde ETABS, y <strong>STICK PRO</strong>, una suite de herramientas para Revit en uso real. Aporto criterio de ingeniería y software propio.</p>
+          <button type="button" class="leer" id="leer">Leer más</button>
+          <div><a class="btn-secondary chico" href="compartir/kevin-gil-cv.pdf" download>Descargar hoja de vida</a></div>
         </div>
         <div>
           <p class="titulillo"><span>Trayecto</span><span>Desplace la línea</span></p>
@@ -1473,7 +1507,7 @@ window.STICK = Object.assign(window.STICK || {}, (() => {
 </script>
 <script>
 'use strict';
-const VERSION = 'v42';
+const VERSION = 'v43';
 const SITIO = 'https://stick-industries.github.io/PORTAFOLIO';
 const { nodo, trazo, A, t, fin } = STICK;
 const $ = id => document.getElementById(id);
@@ -1978,7 +2012,7 @@ function filtrados() {
 }
 function tarjetaObra(p, k) {
   const b = nodo('button', 'apple-card toca obra ' + FORMA[k % FORMA.length]), foto = nodo('span', 'obra-foto'), pie = nodo('span', 'foto-pie'), nombre = nodo('b', '', p.titulo);
-  const sizes = FORMA[k % FORMA.length] ? '(min-width: 1024px) 60vw, 100vw' : '(min-width: 1024px) 30vw, 50vw';
+  const sizes = FORMA[k % FORMA.length] ? '(min-width: 1024px) 60vw, 100vw' : '(min-width: 1024px) 30vw, (min-width: 768px) 50vw, 84vw';
   const sello = etiqueta(deObra(p) ? 'Estructura' : 'Arquitectura', 'obra-sello');
   b.dataset.slug = p.slug;
   sello.style.setProperty('--c', colorDe(p));
@@ -2000,9 +2034,19 @@ function tarjetaObra(p, k) {
   b.onpointerleave = () => { if (ronda == null) return; clearInterval(ronda); ronda = null; if (j) { j = 0; foto.replaceChildren(imagen(p.arch, p.portada, sizes)); } };
   return b;
 }
+/** En el celular el mosaico se pasa de lado: la barra de abajo dice por cual va. */
+function avanceCarrete() {
+  const m = $('mosaico'), n = m.children.length, tramo = m.scrollWidth - m.clientWidth;
+  const p = tramo > 4 ? m.scrollLeft / tramo : 0;
+  $('carril').querySelector('i').style.setProperty('--p', Math.max(.06, p).toFixed(3));
+  $('carril-n').textContent = n ? `${Math.min(n, Math.round(p * (n - 1)) + 1)} / ${n}` : '';
+}
+$('mosaico').addEventListener('scroll', avanceCarrete, { passive: true });
 function pintaMosaico(anima) {
   const lista = filtrados(), fotos = lista.reduce((n, p) => n + p.piezas.length + p.extra.length, 0);
   $('mosaico').replaceChildren(...lista.map(tarjetaObra));
+  $('mosaico').scrollLeft = 0;
+  avanceCarrete();
   STICK.cifra($('cuenta'), lista.length, n => String(Math.round(n)));
   $('cuenta-que').textContent = `${lista.length === 1 ? 'proyecto' : 'proyectos'} · ${fotos} imágenes`;
   if (anima) A($('mosaico'), [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], t(280));   // entra entero, de una pieza
@@ -2018,10 +2062,10 @@ pintaMosaico(false);
 
 /* =================================================================
    SOFTWARE
-   Tres pesos: las dos de obra en ventana de Mac, las de todos los dias en
-   tarjetas que abren su vista previa, y el resto en una lista corta.
+   Solo las principales: las dos de obra en ventana de Mac y las de todos
+   los dias en tarjetas que abren su vista previa.
    ================================================================= */
-const DIARIAS = ['BUDGETS', 'ASSETS', 'PROJECTS', 'PDF', 'MARKET', 'LIFE', 'SHELL'];
+const DIARIAS = ['BUDGETS', 'ASSETS', 'PROJECTS', 'PDF', 'LIFE', 'SHELL'];
 function iconoApp(a, clase = '') {
   const c = nodo('span', 'icono-app ' + clase);
   if (a.icono) { const m = nodo('img'); m.src = a.icono; m.alt = ''; c.append(m); } else c.textContent = a.sigla;
@@ -2099,17 +2143,8 @@ function tarjetaApp(a) {
   b.onclick = () => abreApp(a, b);
   return b;
 }
-function filaApp(a) {
-  const f = nodo(a.url ? 'a' : 'div', 'otra'), c = nodo('span');
-  if (a.url) { f.href = a.url; f.target = '_blank'; f.rel = 'noopener'; }
-  c.append(nodo('b', '', a.nombre), nodo('small', '', a.que));
-  f.append(iconoApp(a, 'chico'), c);
-  if (a.url) f.append(nodo('span', 'sale', 'Abrir ↗'));
-  return f;
-}
 $('ventanas').append(...APPS.filter(a => a.capturas).map(tarjetaMac));
 $('diarias').append(...DIARIAS.map(n => tarjetaApp(APPS.find(a => a.nombre === n))));
-$('otras').append(...APPS.filter(a => !a.capturas && !DIARIAS.includes(a.nombre)).map(filaApp));
 
 /* =================================================================
    PORTADA: la palabra, letra por letra.
@@ -2158,6 +2193,7 @@ new IntersectionObserver(([e]) => { ruedaVista = e.isIntersecting; if (ruedaVist
 rueda.addEventListener('scroll', pideGiro, { passive: true });
 addEventListener('resize', () => { sitios = null; pideGiro(); });
 giraRueda();
+$('leer').onclick = () => { $('leer').parentNode.classList.add('abierta'); };
 
 /* Las cifras se cuentan del catalogo: no se quedan viejas. */
 for (const [n, q] of [[TODOS.length, 'proyectos'], [TODOS.reduce((s, p) => s + p.piezas.length + p.extra.length, 0), 'imágenes y láminas'], [APPS.length, 'herramientas propias']]) {
@@ -2257,17 +2293,126 @@ function puerta() {
     abierta = true;
     removeEventListener('keydown', tecla);
     capa.style.pointerEvents = 'none';        // desde ya deja pasar los toques, aunque su animacion no llegue a correr
+    const cielo = $('galaxia');
+    cielo.classList.add('sale');              // la galaxia era el fondo de la puerta: se va con ella y vuelve detras de la pagina
+    const seVa = A(cielo, [{ opacity: 1 }, { opacity: 0 }], t(720, STICK.SUAVE), { fill: 'both' });
     html.classList.remove('puerta-puesta');
     abre();
     const lado = matchMedia('(min-width: 768px)').matches ? 'translateX(-150px)' : 'translateY(150px)';
     document.querySelectorAll('.nav > *').forEach(x => A(x, [{ transform: lado }, { transform: 'none' }], muelle(.6), { delay: 900, fill: 'backwards' }));
     await Promise.race([fin(A(capa, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(1.08)' }], t(720, STICK.SUAVE), { fill: 'both' })), STICK.esp(1500)]);
     capa.remove();
+    cielo.classList.remove('sale');
+    seVa.cancel();
   };
   const tecla = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); entra(); } };
   capa.onclick = entra;
   addEventListener('keydown', tecla);
 }
+
+/* =================================================================
+   LA GALAXIA
+   El fondo de toda la pagina. Una banda de polvo pintada una vez en un
+   lienzo aparte y unas estrellas a distintas profundidades: las cercanas
+   se mueven mas que las lejanas, asi que al desplazar se avanza por ella.
+   Con el desplazamiento rapido las estrellas dejan estela. Semilla fija:
+   siempre es la misma galaxia. No dibuja con la pestana oculta ni con una
+   ficha abierta.
+   ================================================================= */
+(function galaxia() {
+  const lienzo = $('galaxia'), c = lienzo.getContext('2d');
+  if (!c) return;
+  const ALTO = 2.3, PASO = .2;            // la galaxia mide 2,3 pantallas de alto y se repite; la banda viaja a un quinto del desplazamiento
+  let w = 0, h = 0, dpr = 1, H = 0, estrellas = [], nube = null, claro = false, suave = null, cuadro = 0, s = 1;
+  const azar = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const campana = () => (azar() + azar() + azar() - 1.5) / 1.5;      // de -1 a 1, casi siempre cerca de 0
+  /* La banda cruza en diagonal; `u` la recorre de punta a punta. */
+  const banda = u => [w * (-.15 + 1.3 * u), H * (.2 + .46 * u)];
+
+  function pintaNube() {
+    const e = .5, n = document.createElement('canvas'), g = n.getContext('2d'), lado = Math.max(w, h);
+    n.width = Math.ceil(w * e); n.height = Math.ceil(H * e);
+    g.scale(e, e);
+    const mancha = (x, y, r, color, a) => {
+      const d = g.createRadialGradient(x, y, 0, x, y, r);
+      d.addColorStop(0, `rgb(${color} / ${a})`); d.addColorStop(.5, `rgb(${color} / ${a * .36})`); d.addColorStop(1, `rgb(${color} / 0)`);
+      g.fillStyle = d; g.fillRect(x - r, y - r, r * 2, r * 2);
+    };
+    const TONOS = claro ? ['18 19 19', '40 44 52', '52 46 40'] : ['255 255 255', '206 220 255', '255 232 210'];
+    for (let i = 0; i < 44; i++) {
+      const u = azar(), [x, y] = banda(u), cerca = 1 - Math.abs(u - .5) * 1.5, lejos = campana() * lado * .085;
+      mancha(x - lejos * .45, y + lejos, lado * (.06 + azar() * .17), TONOS[i % 5 === 0 ? 1 : i % 7 === 0 ? 2 : 0], (claro ? .03 : .05) * (.45 + cerca));
+    }
+    const [nx, ny] = banda(.5);
+    mancha(nx, ny, lado * .3, TONOS[2], claro ? .05 : .12);          // el nucleo
+    mancha(nx, ny, lado * .1, TONOS[0], claro ? .06 : .22);
+    /* Las vetas de polvo: muerden la luz de la banda. */
+    g.globalCompositeOperation = 'destination-out';
+    for (let i = 0; i < 26; i++) {
+      const u = .08 + azar() * .84, [x, y] = banda(u), lejos = campana() * lado * .05;
+      mancha(x - lejos * .45, y + lejos + lado * .015, lado * (.025 + azar() * .06), '0 0 0', .42);
+    }
+    return n;
+  }
+  function prepara() {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    w = lienzo.clientWidth; h = lienzo.clientHeight; H = h * ALTO;
+    lienzo.width = Math.round(w * dpr); lienzo.height = Math.round(h * dpr);
+    claro = document.documentElement.classList.contains('light');
+    s = 20261228;
+    nube = pintaNube();
+    const n = Math.round(Math.min(1500, w * H / 1000));
+    estrellas = Array.from({ length: n }, (_, i) => {
+      const z = azar() * azar() * azar(), enBanda = i % 5 < 2, [bx, by] = banda(azar()), lejos = campana() * Math.max(w, h) * .1;
+      return {
+        x: enBanda ? bx - lejos * .45 : azar() * w, y: enBanda ? by + lejos : azar() * H,
+        p: enBanda ? PASO + campana() * .03 : .05 + z * .75,           // cuanto se mueve al desplazar
+        r: enBanda ? .45 + azar() * .45 : .5 + z * 1.7, a: .3 + azar() * .7, f: azar() * 6.28, v: .5 + azar() * 2
+      };
+    });
+  }
+  function pinta(ahora) {
+    const tt = ahora / 1000, real = scrollY + tt * 9;                  // aun quieta, deriva despacio
+    if (suave == null) suave = real;
+    suave += (real - suave) * .16;
+    const vel = Math.max(-70, Math.min(70, real - suave));
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, w, h);
+    const oy = ((-suave * PASO) % H + H) % H;
+    c.globalAlpha = 1;
+    c.imageSmoothingQuality = 'high';
+    c.drawImage(nube, 0, oy - H, w, H);
+    if (oy < h) c.drawImage(nube, 0, oy, w, H);
+    c.fillStyle = claro ? 'rgb(18 19 19)' : 'rgb(255 255 255)';
+    const fuerza = claro ? .5 : 1;
+    for (const e of estrellas) {
+      const y = ((e.y - suave * e.p) % H + H) % H;
+      if (y > h + 80) continue;
+      const estela = vel * e.p * 1.5, a = e.a * (.62 + .38 * Math.sin(e.f + tt * e.v)) * fuerza;
+      c.globalAlpha = a;
+      if (Math.abs(estela) > 1.2) c.fillRect(e.x - e.r * .5, estela > 0 ? y : y + estela, e.r, Math.abs(estela) + e.r);
+      else if (e.r < 1.25) c.fillRect(e.x - e.r, y - e.r, e.r * 2, e.r * 2);
+      else { c.beginPath(); c.arc(e.x, y, e.r, 0, 6.2832); c.fill(); c.globalAlpha = a * .09; c.beginPath(); c.arc(e.x, y, e.r * 2.8, 0, 6.2832); c.fill(); }
+    }
+  }
+  prepara();
+  let ancho = innerWidth;
+  addEventListener('resize', () => { if (innerWidth !== ancho || Math.abs(lienzo.clientHeight - h) > 120) { ancho = innerWidth; prepara(); if (STICK.quieto()) pinta(0); } });
+  if (STICK.quieto()) {                                                // con «menos movimiento»: quieta, solo acompana al desplazar
+    let pedida = false;
+    const una = () => { pedida = false; suave = scrollY; pinta(0); };
+    addEventListener('scroll', () => { if (!pedida) { pedida = true; requestAnimationFrame(una); } }, { passive: true });
+    una();
+    return;
+  }
+  (function gira(ahora) {
+    requestAnimationFrame(gira);
+    if (document.hidden || document.body.classList.contains('bloqueado')) return;
+    /* Quieta basta con la mitad de los cuadros: solo titila. */
+    if (++cuadro % 2 && suave != null && Math.abs(scrollY + ahora / 1000 * 9 - suave) < 1.5) return;
+    pinta(ahora);
+  })(performance.now());
+})();
 
 /* =================================================================
    ARRANQUE
@@ -2276,7 +2421,7 @@ STICK.flecha(document.querySelector('.pie .flecha'));
 /* Lo que entra al llegar a la vista. */
 if (!STICK.quieto()) {
   const mira = new IntersectionObserver(lista => { for (const e of lista) if (e.isIntersecting) { e.target.classList.add('visto'); mira.unobserve(e.target); } }, { rootMargin: '0px 0px -8% 0px' });
-  for (const x of document.querySelectorAll('main .total, .filtros, .mosaico, .mac, main .titulillo, .rejilla, .otras, .bio > *, .cifras, .flujo, .enlaces, .cv')) { x.classList.add('asoma'); mira.observe(x); }
+  for (const x of document.querySelectorAll('main .total, .filtros, .mosaico, .mac, main .titulillo, .rejilla, .bio > *, .cifras, .flujo, .enlaces, .cv')) { x.classList.add('asoma'); mira.observe(x); }
 }
 /* Si la direccion cambia con la pagina abierta (un enlace pegado, atras y adelante), se obedece. */
 addEventListener('hashchange', () => {
