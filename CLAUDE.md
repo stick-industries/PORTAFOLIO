@@ -8,17 +8,19 @@ CV interactiva y portafolio de visualización arquitectónica.
 
 ## Estado actual (2026-12-28)
 **Qué es:** portafolio web de Kevin Gil (ingeniero civil) bajo su marca personal **STICK INDUSTRIES**: proyectos de arquitectura y estructuras, y su software propio. Un solo `index.html` sin dependencias.
-**Versión:** **v41 «como las apps»** (2026-12-28), **PUBLICADA el 2026-12-28 con su visto bueno** (commit `0f04d6c` en `main`, https://stick-industries.github.io/PORTAFOLIO/). Comprobada en línea: `VERSION` v41, eslogan nuevo, `p/gambita/` abre su ficha, sin errores de consola ni imágenes rotas.
+**Versión:** **v42 «página de scroll»** (2026-12-28), **hecha y probada en local; SIN commit ni publicar** (espera su visto bueno). En línea sigue la v41 (commit `0f04d6c`, https://stick-industries.github.io/PORTAFOLIO/).
 
-### Qué es la v41 (pedido suyo: «mucho mejor», proyectos nuevos, aplicar el UI SYSTEM, otra vista de proyectos; libertad creativa)
-- **Se reescribió `index.html` entero** (324 KB → 147 KB) sobre el **STICK UI SYSTEM v8**. El portafolio ya está en `nucleo/apps.json` como `PORTAFOLIO`: los tramos `/* STICK … */` a `/* fin STICK */` los pone `python nucleo/copiar.py PORTAFOLIO` y **no se editan aquí**. Lo propio va después de ellos, en el bloque «PORTAFOLIO» del `<style>` y en el último `<script>`.
-- **Funciona como una app:** cinco secciones (Inicio, Proyectos, Software, Sobre mí, Contacto) que se cambian con el dock (abajo en el celular, de pie a la izquierda desde 768 px); la pantalla entra entera. Entrada con la flecha que vuela al header. Ajustes en hoja (tema, hoja de vida, copiar enlace).
-- **Claro y oscuro** (deroga «modo oscuro único»): sigue al equipo; la elección se guarda en `port-tema`. Grafito `#1E1F1F` y papel `#F4F4F2`, tarjetas sólidas de radio 20, sin vidrio, sin galaxia.
-- **Proyectos = mosaico** (deroga el coverflow 3D): rejilla densa con tres tamaños de tarjeta (`FORMA`), filtro Todos · Arquitectura · Estructuras y subfiltros de arquitectura. Con el cursor encima, la tarjeta pasa las imágenes del proyecto. Al tocarla **crece hasta ser la ficha** (`STICK.ficha`): portada, datos, texto, alcance y galería; el visor va a pantalla completa con flechas, teclado o deslizando. Color por disciplina: naranja arquitectura, azul estructuras.
-- **Software: 18 herramientas** (`APPS`), en cuatro grupos (`GRUPOS_APPS`): Ingeniería, Día a día, Sistemas propios y Contenido. ATLAS y STICK PRO destacadas con captura. **Nuevas respecto a la v40:** MARKET, PDF, SHELL, TV OS, DRIVE OS, SEND, TAB, PROJECTS (con Documentos) e Ingeniería en un minuto. **Salió RECEIPT** (vive dentro de PROJECTS). STICK PRO enlaza a `getstick.pro`. Solo enlazan las que tienen página pública sin cuenta (STICK PRO, QUANTITY, LIFE, SHELL).
-- **Inicio:** eslogan «Lo que no existe, lo construyo.» (elegido por él el 2026-12-28), vitrina que rota las cuatro portadas principales, tres cifras calculadas del catálogo y «Lo más reciente» (las apps con `nueva:true`).
-- Escudos, logos de herramientas e íconos de apps van siempre sobre un disco grafito (muchos son blancos y en claro no se verían).
-- Direcciones: `#proyectos`, `#software`, `#sobre`, `#contacto` y `#<slug>` (abre la ficha); las páginas `p/<slug>/` siguen sirviendo sin cambios.
+### Qué es la v42 (correcciones suyas a la v41: «me gusta que mantenemos la esencia de antes, pero hay cosas para corregir»)
+- **Una sola página que se recorre desplazando** (deroga las cinco pantallas que se cambiaban como en una app). El **dock sigue** (abajo en el celular, de pie a la izquierda desde 768 px): tocarlo lleva a la sección (`irA`, animado cuadro a cuadro) y al desplazar señala por dónde se va (`espia`, `senala`). **Sin Ajustes y sin header** (decisión suya). El tema sigue al del equipo; ya no se guarda `port-tema`.
+- **Puerta** (`puerta()`): la flecha se dibuja pequeña con una luz que la recorre, crece hasta ser la del logo, detrás aparece STICK INDUSTRIES y sale el botón **Entrar**. No se abre sola (toque, Intro o Espacio). Con enlace directo (`#software`, `#gambita`) o «menos movimiento» no hay puerta. El logo es el de la v40 (`viewBox 0 0 3572 1412`), en dos SVG apilados: letras y flecha.
+- **Portada:** la palabra PORTAFOLIO letra por letra sobre el render de Cantabria 23, eslogan «Lo que no existe, lo construyo.», y al bajar, el panel de proyectos.
+- **Proyectos = el mosaico de la v41**, sin cambios (tres tamaños, filtros, la tarjeta crece hasta ser la ficha, visor).
+- **Software en tres pesos:** ATLAS y STICK PRO en **ventana de Mac** con sus capturas (pestañas, pasan solas mientras se ven); **BUDGETS, ASSETS, PROJECTS, PDF, MARKET, LIFE y SHELL** (`DIARIAS`) en tarjetas pequeñas que **al tocarlas abren su vista previa** (campo `previa` de `APPS`, imágenes en `assets/suite/capturas/<app>.webp`); el resto (VIAS, QUANTITY, DLI, AROS, TV OS, DRIVE OS, SEND, TAB) en una lista corta. **Salió «Ingeniería en un minuto»** y los grupos (`GRUPOS_APPS`), por decisión suya. Son 17 herramientas.
+- **Vistas previas con datos inventados** (nunca los suyos): cada app servida en local con Supabase interceptado y sesión ficticia, capturada con Playwright a 1440×900 en claro. Los guiones quedaron en el scratchpad de la sesión (no en el repo). La de SHELL es un recorte de su maqueta `docs\propuesta-visual\luz.png`.
+- **Sobre mí como antes:** texto a la izquierda y a la derecha la **rueda del trayecto** (`HITOS`; se desplaza dentro de su marco y el hito del centro va entero); debajo, tres cifras del catálogo y las herramientas por etapa (`ETAPAS` + `UTILES`). Deroga las tarjetas de la v41.
+- Del núcleo se quitaron los tramos que ya no se usan (`pestana.js`, `entrada.js`, `hoja.js`); `python nucleo/copiar.py --revisar` da «al día».
+- Direcciones: `#proyectos`, `#software`, `#sobre`, `#contacto` y `#<slug>` (abre la ficha); las páginas `p/<slug>/` siguen sin cambios.
+- Escudos, logos de herramientas e íconos de apps van sobre un disco grafito. Claro y oscuro: grafito `#1E1F1F` y papel `#F4F4F2`.
 
 **Dónde está cada cosa:**
 - `index.html`: el sitio. Datos arriba del último `<script>`: `CONTACTO`, `PRINCIPALES`, `SECUNDARIOS`, `ESTRUCTURALES`, `HITOS`, `UTILES`, `APPS`, `ETAPAS`, `TALLAS` (los nombres no se cambian: los leen `preparar-enlaces.mjs` y `preparar-tallas.py`).
@@ -26,7 +28,7 @@ CV interactiva y portafolio de visualización arquitectónica.
 - `herramientas/`: `servir.py` (prueba local, `http://localhost:8899`), `preparar-suite.py`, `preparar-enlaces.mjs`, `preparar-tallas.py`, `preparar-marca.py` (ya no toca `index.html`), `preparar-og.py`.
 - Despliegue: push a `main` publica en GitHub Pages. **Push solo con su confirmación.**
 
-**Probado (28-12, local):** 390, 820 y 1440 px, claro y oscuro: entrada, las cinco secciones, filtros, ficha de proyecto y de app, visor con teclado, Ajustes, Escape, enlaces `#seccion` y `#slug`. Sin errores de consola, sin desborde horizontal, sin imágenes rotas. **Sin probar:** iPhone y iPad reales, compartir desde el teléfono.
+**Probado (28-12, local, v42):** 375, 768 y 1024 px, claro y oscuro: puerta y botón Entrar, portada, dock que lleva y señala, mosaico y ficha de proyecto, ventanas de Mac, las siete vistas previas (imágenes cargan), rueda, contacto, enlaces `#seccion`. Sin errores de consola ni desborde horizontal. **Sin probar:** 1440 px reales (el panel de prueba llega a 1024), iPhone y iPad reales.
 
 **Decisiones vigentes que no se re-litigan:**
 - Firma STICK INDUSTRIES / Kevin Gil; fuera el mezanine, el certificado de inglés y los nombres de terceros o marcas ajenas; contacto codificado en base64 y `.vcf` al vuelo.
@@ -34,11 +36,10 @@ CV interactiva y portafolio de visualización arquitectónica.
 - Las apps que guardan datos personales no enlazan.
 
 **Pendientes:**
-- **Ingeniería en un minuto** aparece como tarjeta SIN enlace al canal: confirmar con él si quiere que el portafolio lo muestre y lo enlace (el canal usa una cuenta aparte).
 - ATLAS va como «En desarrollo» con las partes ya publicadas; al unir `norte-acero` se actualiza su ficha.
-- Íconos propios para VIAS, DLI, SHELL, TV OS, DRIVE OS y SEND (hoy, sigla). Capturas de las apps nuevas.
+- Íconos propios para VIAS, DLI, SHELL, TV OS, DRIVE OS y SEND (hoy, sigla). Capturas reales de TV OS, DRIVE OS, SEND y TAB (hoy solo texto).
 - `compartir/qr-portafolio.png` y `og.jpg` no se regeneraron. Sobran en disco `assets/estrellas.js`, `assets/seda.js`, `assets/paletas.json`, `assets/datos/tierra.json` y `assets/producto/`: ya nadie los carga; borrarlos con su permiso.
-- Lo de abajo («Estado (detalle)», «Arquitectura», «Recorrido», «Lenguaje visual») es **historia hasta la v40**: sirve de referencia, no describe la v41.
+- Lo de abajo («Estado (detalle)», «Arquitectura», «Recorrido», «Lenguaje visual») es **historia hasta la v40**: sirve de referencia, no describe la v41 ni la v42.
 
 ## Estado (detalle)
 
