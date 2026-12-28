@@ -8,7 +8,7 @@ CV interactiva y portafolio de visualización arquitectónica.
 
 ## Estado actual (2026-12-28)
 **Qué es:** portafolio web de Kevin Gil (ingeniero civil) bajo su marca personal **STICK INDUSTRIES**: proyectos de arquitectura y estructuras, y su software propio. Un solo `index.html` sin dependencias.
-**Versión:** **v42 «página de scroll»** (2026-12-28), **hecha y probada en local; SIN commit ni publicar** (espera su visto bueno). En línea sigue la v41 (commit `0f04d6c`, https://stick-industries.github.io/PORTAFOLIO/).
+**Versión:** **v42 «página de scroll»** (2026-12-28), **PUBLICADA el 2026-12-28 con su visto bueno** (commit `be145e6` en `main`, https://stick-industries.github.io/PORTAFOLIO/). Comprobada en línea: `VERSION` v42, puerta con Entrar, 2 ventanas de Mac, 7 vistas previas (las siete imágenes responden 200), 8 en lista, 14 hitos en la rueda, sin errores de consola, sin desborde ni imágenes rotas.
 
 ### Qué es la v42 (correcciones suyas a la v41: «me gusta que mantenemos la esencia de antes, pero hay cosas para corregir»)
 - **Una sola página que se recorre desplazando** (deroga las cinco pantallas que se cambiaban como en una app). El **dock sigue** (abajo en el celular, de pie a la izquierda desde 768 px): tocarlo lleva a la sección (`irA`, animado cuadro a cuadro) y al desplazar señala por dónde se va (`espia`, `senala`). **Sin Ajustes y sin header** (decisión suya). El tema sigue al del equipo; ya no se guarda `port-tema`.
