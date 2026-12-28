@@ -12,7 +12,9 @@ iconos. Aqui solo se copian y se adaptan al sitio; no se redibuja nada.
   assets/marca/isotipo-claro.svg      la flecha sola, en blanco
   assets/marca/favicon.svg            la flecha en blanco sobre loseta grafito
   assets/marca/favicon-32/180/512.png los mismos iconos en PNG
-  index.html                          el logo incrustado de la entrada (#logo-vivo)
+
+Desde la v41 el index.html no lleva el logo incrustado: la flecha de la entrada y
+del header la pone el STICK UI SYSTEM (nucleo/js/flecha.js).
 
 Despues: `python herramientas/preparar-og.py` para la imagen de enlaces.
 """
@@ -55,12 +57,4 @@ shutil.copyfile(ICONOS / "favicon.svg", SALIDA / "favicon.svg")
 for n in (32, 180, 512):
     shutil.copyfile(ICONOS / f"icono-redondeado-{n}.png", SALIDA / f"favicon-{n}.png")
 
-# 4. logo incrustado en la entrada del sitio
-html = RAIZ / "index.html"
-t = html.read_text(encoding="utf-8")
-for clase, clave in (("f-flecha", "flecha"), ("f-stick", "stick"), ("f-industries", "industries")):
-    patron = re.compile(r'(<path class="' + clase + r'"\s+fill-rule="evenodd" d=")[^"]*(")')
-    t, n = patron.subn(lambda m: m.group(1) + LOGO[clave] + m.group(2), t)
-    assert n == 1, f"{clase}: {n} coincidencias"
-html.write_text(t, encoding="utf-8")
 print("marca v1.1 lista en", SALIDA)

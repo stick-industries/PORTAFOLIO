@@ -6,28 +6,40 @@ CV interactiva y portafolio de visualización arquitectónica.
 > de Kevin Gil como ingeniero civil y visualizador, bajo la marca
 > **STICK INDUSTRIES**.
 
-## Estado actual (resumen al 2026-12-14)
-**Qué es:** CV interactiva y portafolio web de visualización arquitectónica y proyectos estructurales de Kevin Gil (ingeniero civil), bajo su marca personal **STICK INDUSTRIES**. Sitio estático autónomo sin dependencias externas.
-**Versión y fecha:** **v40 «más simple»** (2026-12-14), commit `c6bd814` en `main`, publicada en GitHub Pages: riel lateral, galaxia quieta y menos brillo. Pendiente la revisión del Señor Stick sobre lo publicado.
+## Estado actual (2026-12-28)
+**Qué es:** portafolio web de Kevin Gil (ingeniero civil) bajo su marca personal **STICK INDUSTRIES**: proyectos de arquitectura y estructuras, y su software propio. Un solo `index.html` sin dependencias.
+**Versión:** **v41 «como las apps»** (2026-12-28), **hecha y probada en local, SIN commit ni publicar**: falta el visto bueno del Señor Stick. En línea sigue la v40 (commit `b3495fe` en `main`, https://stick-industries.github.io/PORTAFOLIO/).
+
+### Qué es la v41 (pedido suyo: «mucho mejor», proyectos nuevos, aplicar el UI SYSTEM, otra vista de proyectos; libertad creativa)
+- **Se reescribió `index.html` entero** (324 KB → 147 KB) sobre el **STICK UI SYSTEM v8**. El portafolio ya está en `nucleo/apps.json` como `PORTAFOLIO`: los tramos `/* STICK … */` a `/* fin STICK */` los pone `python nucleo/copiar.py PORTAFOLIO` y **no se editan aquí**. Lo propio va después de ellos, en el bloque «PORTAFOLIO» del `<style>` y en el último `<script>`.
+- **Funciona como una app:** cinco secciones (Inicio, Proyectos, Software, Sobre mí, Contacto) que se cambian con el dock (abajo en el celular, de pie a la izquierda desde 768 px); la pantalla entra entera. Entrada con la flecha que vuela al header. Ajustes en hoja (tema, hoja de vida, copiar enlace).
+- **Claro y oscuro** (deroga «modo oscuro único»): sigue al equipo; la elección se guarda en `port-tema`. Grafito `#1E1F1F` y papel `#F4F4F2`, tarjetas sólidas de radio 20, sin vidrio, sin galaxia.
+- **Proyectos = mosaico** (deroga el coverflow 3D): rejilla densa con tres tamaños de tarjeta (`FORMA`), filtro Todos · Arquitectura · Estructuras y subfiltros de arquitectura. Con el cursor encima, la tarjeta pasa las imágenes del proyecto. Al tocarla **crece hasta ser la ficha** (`STICK.ficha`): portada, datos, texto, alcance y galería; el visor va a pantalla completa con flechas, teclado o deslizando. Color por disciplina: naranja arquitectura, azul estructuras.
+- **Software: 18 herramientas** (`APPS`), en cuatro grupos (`GRUPOS_APPS`): Ingeniería, Día a día, Sistemas propios y Contenido. ATLAS y STICK PRO destacadas con captura. **Nuevas respecto a la v40:** MARKET, PDF, SHELL, TV OS, DRIVE OS, SEND, TAB, PROJECTS (con Documentos) e Ingeniería en un minuto. **Salió RECEIPT** (vive dentro de PROJECTS). STICK PRO enlaza a `getstick.pro`. Solo enlazan las que tienen página pública sin cuenta (STICK PRO, QUANTITY, LIFE, SHELL).
+- **Inicio:** eslogan «Lo que no existe, lo construyo.» (elegido por él el 2026-12-28), vitrina que rota las cuatro portadas principales, tres cifras calculadas del catálogo y «Lo más reciente» (las apps con `nueva:true`).
+- Escudos, logos de herramientas e íconos de apps van siempre sobre un disco grafito (muchos son blancos y en claro no se verían).
+- Direcciones: `#proyectos`, `#software`, `#sobre`, `#contacto` y `#<slug>` (abre la ficha); las páginas `p/<slug>/` siguen sirviendo sin cambios.
+
 **Dónde está cada cosa:**
-- `index.html`: sitio completo (HTML, CSS y JS en un solo archivo), incluido el fondo de galaxia (v40). `assets/estrellas.js` y `assets/seda.js` ya no se cargan (siguen en disco).
-- `assets/`, `compartir/` y `p/<slug>/`: recursos (`renders/`, `video/`, `logos/`, `suite/`, `marca/`), entregables (`kevin-gil-cv.pdf`, `qr-portafolio.png`, `reel-vertical.mp4`) y fichas compartibles por proyecto.
-- `herramientas/`: scripts de mantenimiento (`preparar-enlaces.mjs`, `preparar-tallas.py`, `preparar-suite.py`, `preparar-laminas.py`, `preparar-marca.py`, `preparar-og.py`, `vectorizar-logo.py`, `servir.py`).
-- Prueba local: `python herramientas/servir.py` (`http://localhost:8899`, soporta *Range requests* para el reel de video; `python -m http.server 8899` sirve estáticos sin video).
-- Despliegue: rama `main` publicada directo en GitHub Pages (`https://zafirosad.github.io/PORTAFOLIO/`).
+- `index.html`: el sitio. Datos arriba del último `<script>`: `CONTACTO`, `PRINCIPALES`, `SECUNDARIOS`, `ESTRUCTURALES`, `HITOS`, `UTILES`, `APPS`, `ETAPAS`, `TALLAS` (los nombres no se cambian: los leen `preparar-enlaces.mjs` y `preparar-tallas.py`).
+- `assets/suite/`: íconos de las apps (`preparar-suite.py`; desde el 28-12 también atlas, market, pdf y tab; sin ícono van con `sigla`).
+- `herramientas/`: `servir.py` (prueba local, `http://localhost:8899`), `preparar-suite.py`, `preparar-enlaces.mjs`, `preparar-tallas.py`, `preparar-marca.py` (ya no toca `index.html`), `preparar-og.py`.
+- Despliegue: push a `main` publica en GitHub Pages. **Push solo con su confirmación.**
+
+**Probado (28-12, local):** 390, 820 y 1440 px, claro y oscuro: entrada, las cinco secciones, filtros, ficha de proyecto y de app, visor con teclado, Ajustes, Escape, enlaces `#seccion` y `#slug`. Sin errores de consola, sin desborde horizontal, sin imágenes rotas. **Sin probar:** iPhone y iPad reales, compartir desde el teléfono.
+
 **Decisiones vigentes que no se re-litigan:**
-- **Modo oscuro único estilo Apple:** sin modo claro; fuente Century Gothic. **Desde la v40 no hay barra superior:** la navegación es el riel lateral de las apps (G17 del UI SYSTEM) desde 701 px y el dock abajo en el teléfono; el fondo es una galaxia plana y quieta (grafito `#070708`, banda diagonal tenue, estrellas finas), sin bucle de animación.
-- **Coverflow unificado y color por disciplina:** Proyectos y Estructuras comparten coverflow 3D centrado con filtro jerárquico que tiñe la interfaz (`Todos` neutro, `Arquitectura` `#dcc3a1`, `Estructuras` `#38bdf8`).
-- **Identidad, trayecto y privacidad:** firma STICK INDUSTRIES / Kevin Gil; fuera mezanine, certificado Inglés B2 y nombres de terceros o marcas ajenas en láminas y recorridos; contacto codificado en base64 y `.vcf` al vuelo.
-- **STICK SUITE y hoja de vida:** ATLAS y STICK PRO destacadas en ventanas estilo macOS claro con capturas rotativas (deroga «icono, nunca captura» solo para ambas) y el resto en rejilla de 4 columnas; CV en su formato Word (`compartir/kevin-gil-cv.pdf`).
-- **Reglas técnicas vigentes:** cifras calculadas desde el catálogo, `<video>` del reel creado solo al abrirlo y láminas estructurales tratadas sobre negro en `preparar-laminas.py` (sin pantallazos).
+- Firma STICK INDUSTRIES / Kevin Gil; fuera el mezanine, el certificado de inglés y los nombres de terceros o marcas ajenas; contacto codificado en base64 y `.vcf` al vuelo.
+- Cifras calculadas desde el catálogo; láminas estructurales tratadas sobre negro (`preparar-laminas.py`).
+- Las apps que guardan datos personales no enlazan.
+
 **Pendientes:**
-- **v40:** recoger los ajustes del Señor Stick tras revisarla publicada. Decidir si se borran `assets/estrellas.js` y `assets/seda.js`, ya sin uso.
-- Decidir si se implementa una de las 3 propuestas con IA planteadas (buscador por intención `⌘K`, asistente con su información o cotizador de alcance).
-- Exportar vistas realistas propias desde Revit con StickAPI para sustituir la imagen `01` de Gambita y Lote 132, si se desea reemplazar las láminas tratadas.
-- Definir qué hacer con archivos heredados sin enlazar en disco (`assets/producto/pindi-*.webp`, renders sin usar en `assets/renders` y recorridos con marcas ajenas en `assets/video/`).
-- Aportar fotos de obra construida en el mismo encuadre del render, vistas 3D o retrato, y confirmar `commit`/publicación de los cambios locales pendientes.
-> Resumen hecho con AGY y revisado por Claude Code (2026-12-13). El historial completo sigue debajo: buscar con Grep, no leerlo entero.
+- **Su revisión de la v41 y su «sí» para commit y push.**
+- **Ingeniería en un minuto** aparece como tarjeta SIN enlace al canal: confirmar con él si quiere que el portafolio lo muestre y lo enlace (el canal usa una cuenta aparte).
+- ATLAS va como «En desarrollo» con las partes ya publicadas; al unir `norte-acero` se actualiza su ficha.
+- Íconos propios para VIAS, DLI, SHELL, TV OS, DRIVE OS y SEND (hoy, sigla). Capturas de las apps nuevas.
+- `compartir/qr-portafolio.png` y `og.jpg` no se regeneraron. Sobran en disco `assets/estrellas.js`, `assets/seda.js`, `assets/paletas.json`, `assets/datos/tierra.json` y `assets/producto/`: ya nadie los carga; borrarlos con su permiso.
+- Lo de abajo («Estado (detalle)», «Arquitectura», «Recorrido», «Lenguaje visual») es **historia hasta la v40**: sirve de referencia, no describe la v41.
 
 ## Estado (detalle)
 

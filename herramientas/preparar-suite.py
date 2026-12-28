@@ -25,19 +25,23 @@ DESTINO = Path(__file__).resolve().parent.parent / "assets" / "suite"
 
 INDUSTRIES = SUITE.parent
 
-# ATLAS, VIAS y DLI no estan: no tienen icono dibujado y en el sitio van con
-# su inicial. Las apps viven en carpetas numeradas (`01. STICK AROS`...), asi
-# que la ruta va completa. STICK PRO no tiene LOGO.png: su isotipo blanco sobre
-# transparente sale de su carpeta de marca y da el mismo alfa.
+# VIAS, DLI, SHELL, SEND, TV OS y DRIVE OS no estan: no tienen icono dibujado y en el
+# sitio van con su inicial. Las apps viven en carpetas numeradas
+# (`01. STICK AROS`...), asi que la ruta va completa. STICK PRO no tiene
+# LOGO.png: su isotipo blanco sobre transparente sale de su carpeta de marca y
+# da el mismo alfa. RECEIPT salio (2026-12-28): hoy vive dentro de PROJECTS.
 APPS = {
     "aros":     SUITE / "01. STICK AROS" / "LOGO.png",
     "assets":   SUITE / "02. STICK ASSETS" / "LOGO.png",
+    "atlas":    SUITE / "03. STICK ATLAS" / "LOGO.png",
     "budgets":  SUITE / "04. STICK BUDGETS" / "LOGO.png",
     "life":     SUITE / "05. STICK LIFE" / "LOGO.png",
     "projects": SUITE / "06. STICK PROJECTS" / "LOGO.png",
     "quantity": SUITE / "07. STICK QUANTITY" / "LOGO.png",
-    "receipt":  INDUSTRIES / "05. APPS" / "03. STICK RECEIPT" / "LOGO.png",
-    "stickpro": INDUSTRIES / "02. STICK REVIT PRO" / "03. MARCA" / "01-logo" / "png"
+    "market":   SUITE / "09. STICK DESPENSA" / "LOGO.png",
+    "pdf":      SUITE / "10. STICK PDF" / "LOGO.png",
+    "tab":      INDUSTRIES / "05. APPS" / "11. STICK TAB" / "assets" / "iconos" / "icono-128.png",
+    "stickpro": INDUSTRIES / "02. STICK PRO" / "03. MARCA" / "01-logo" / "png"
                 / "stickpro-isotipo-para-fondo-grafito.png",
 }
 
