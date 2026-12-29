@@ -808,14 +808,37 @@ html { overflow-x: clip; }
   .carril i { position: relative; flex: 1; height: 3px; overflow: hidden; border-radius: 99px; background: var(--riel); }
   .carril i::after { content: ''; position: absolute; inset: 0; border-radius: 99px; background: var(--tinta); transform-origin: left; transform: scaleX(var(--p, .08)); }
 }
+/* Desde el iPad, la vitrina: los proyectos son HOJAS de pie, una junto a otra.
+   La elegida se abre a lo ancho y muestra su render entero; las demas quedan en
+   lomo, con su nombre de canto. Cabe en una pantalla; pasa sola y se detiene con el cursor encima. */
+.vitrina { display: none; }
+@keyframes hilo { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (min-width: 768px) {
-  .mosaico { grid-template-columns: repeat(4, 1fr); grid-auto-rows: clamp(150px, 19vw, 220px); }
-  .obra { grid-column: span 2; }
-  .obra.grande, .obra.ancha { grid-column: span 4; }
+  .mosaico { display: none; }
+  .vitrina { display: flex; gap: 6px; height: clamp(400px, calc(100dvh - 330px), 720px); }
+  .obra.grande.hoja { position: relative; flex: 1 1 0; min-width: 0; height: 100%; border-radius: 16px; background: #1e1f1f; transition: flex-grow .75s var(--salida), scale .14s var(--salida); }
+  .obra.grande.hoja[aria-current='true'] { flex-grow: 15; }
+  .apple-card.toca.hoja:active { scale: .992; }
+  .hoja .obra-foto img { scale: 1.1; filter: brightness(.46) saturate(.6); transition: filter .6s var(--suave), scale 1.3s var(--salida); }
+  .hoja:hover .obra-foto img { scale: 1.1; }
+  .hoja[aria-current='true'] .obra-foto img { scale: 1; filter: none; }
+  .hoja-n { position: absolute; top: 16px; left: 0; right: 0; text-align: center; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; color: #ffffff; opacity: .82; transition: opacity .25s var(--suave); }
+  .hoja-lomo { position: absolute; left: 50%; bottom: 18px; max-height: 72%; overflow: hidden; translate: -50% 0; rotate: 180deg; writing-mode: vertical-rl; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; font-weight: 700; letter-spacing: .01em; color: #ffffff; text-shadow: 0 1px 10px rgb(0 0 0 / .8); transition: opacity .25s var(--suave); }
+  .hoja[aria-current='true'] .hoja-n, .hoja[aria-current='true'] .hoja-lomo { opacity: 0; }
+  /* El rotulo tiene ancho propio: asi no se recompone mientras la hoja se abre. */
+  .hoja .foto-pie { right: auto; width: var(--ancho, 60vw); padding: 120px 28px 26px; }
+  .hoja .foto-pie, .hoja .obra-sello, .hoja .obra-n { opacity: 0; transition: opacity .2s var(--suave); }
+  .hoja[aria-current='true'] .foto-pie, .hoja[aria-current='true'] .obra-sello, .hoja[aria-current='true'] .obra-n { opacity: 1; transition: opacity .45s var(--suave) .32s; }
+  .hoja .foto-pie::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(transparent, rgb(10 11 11 / .5) 42%, rgb(10 11 11 / .92)); }
+  .obra.hoja .foto-pie { background: none; }
+  .obra.hoja .foto-pie b { font-size: clamp(25px, 2.7vw, 40px); text-wrap: balance; }
+  .obra.hoja .foto-pie small { font-size: 14px; }
+  .hoja .obra-n { top: 20px; left: 26px; font-size: 13px; }
+  .hoja .obra-sello { top: 16px; right: 16px; }
+  .hoja .obra-ver { margin-top: 16px; padding-top: 13px; font-size: 13px; }
+  .hoja.corre::before { content: ''; position: absolute; z-index: 2; left: 28px; right: 28px; bottom: 11px; height: 2px; border-radius: 99px; background: #ffffff; transform-origin: left; animation: hilo 5.2s linear forwards; }
 }
-@media (min-width: 1024px) {
-  .mosaico { grid-template-columns: repeat(6, 1fr); grid-auto-rows: clamp(190px, 17vw, 290px); gap: 14px; }
-}
+@media (min-width: 1024px) { .vitrina { gap: 8px; } .obra.grande.hoja { border-radius: 18px; } }
 
 /* ── Software ──────────────────────────────────────────────────────────
    Solo las principales: ATLAS y STICK PRO en una ventana de Mac con sus
@@ -903,6 +926,8 @@ html { overflow-x: clip; }
 .util { display: flex; flex-direction: column; align-items: center; gap: 7px; font-size: 11.5px; color: var(--gris); }
 .util .escudo { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 13px; background: #1e1f1f; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1), 0 0 18px rgb(var(--c) / .22); transition: translate .4s var(--salida), box-shadow .4s ease; }
 .util .escudo img { width: 60%; height: 60%; object-fit: contain; }
+/* Logos negros (Twinmotion, ChatGPT): sobre el disco grafito van en blanco. */
+.util .escudo img.negativo { filter: invert(1); }
 @media (hover: hover) and (pointer: fine) { .util:hover .escudo { translate: 0 -4px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16), 0 0 26px rgb(var(--c) / .5); } }
 
 /* ── Contacto ──────────────────────────────────────────────────────── */
@@ -1028,6 +1053,7 @@ html { overflow-x: clip; }
       </div>
       <div class="filtros" id="filtros"></div>
       <div class="mosaico" id="mosaico"></div>
+      <div class="vitrina" id="vitrina"></div>
       <p class="carril" id="carril" aria-hidden="true"><span>Deslice</span><i></i><span class="num" id="carril-n"></span></p>
     </section>
 
@@ -1528,7 +1554,7 @@ window.STICK = Object.assign(window.STICK || {}, (() => {
 </script>
 <script>
 'use strict';
-const VERSION = 'v44';
+const VERSION = 'v45';
 const SITIO = 'https://stick-industries.github.io/PORTAFOLIO';
 const { nodo, trazo, A, t, fin } = STICK;
 const $ = id => document.getElementById(id);
@@ -1978,7 +2004,7 @@ function visor(p, lista, i) {
 function abreObra(p, origen) {
   const lista = [...p.piezas, ...p.extra];
   anota(p.slug);
-  STICK.ficha(origen || (() => document.querySelector(`.obra[data-slug="${p.slug}"]`)), { etiqueta: p.titulo, color: colorDe(p), alCerrar: () => anota(seccion) }, (cuerpo, f) => {
+  STICK.ficha(origen || (() => [...document.querySelectorAll(`.obra[data-slug="${p.slug}"]`)].find(x => x.offsetParent)), { etiqueta: p.titulo, color: colorDe(p), alCerrar: () => anota(seccion) }, (cuerpo, f) => {
     cuerpo.className = 'ficha-in';
     const tope = nodo('div', 'ficha-tope'), enviar = nodo('button', 'boton-caja'), titulo = nodo('h2', 'titulo', p.titulo);
     const ICONO_ENVIAR = trazo('<path d="M12 2v13"/><path d="m16 6-4-4-4 4"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>', 17);
@@ -2065,14 +2091,68 @@ function avanceCarrete() {
   $('carril-n').textContent = n ? `${Math.min(n, Math.round(p * (n - 1)) + 1)} / ${n}` : '';
 }
 $('mosaico').addEventListener('scroll', avanceCarrete, { passive: true });
+/* La vitrina (desde el iPad): cada proyecto es una hoja de pie; la elegida se abre a lo ancho.
+   Pasa sola cada 5 s; se detiene con el cursor encima, fuera de pantalla o con una ficha abierta. */
+const VIT = { lista: [], i: -1, reloj: 0, visible: false, encima: false };
+const dos = n => String(n).padStart(2, '0');
+function programa() {
+  clearTimeout(VIT.reloj);
+  const h = $('vitrina').children[VIT.i]; if (!h) return;
+  const puede = VIT.visible && !VIT.encima && !document.hidden && !STICK.quieto() && VIT.lista.length > 1 && innerWidth >= 768;
+  h.classList.remove('corre');
+  if (puede) { void h.offsetWidth; h.classList.add('corre'); VIT.reloj = setTimeout(() => document.body.classList.contains('bloqueado') ? programa() : elige(VIT.i + 1), 5200); }
+}
+function elige(k) {
+  const H = [...$('vitrina').children]; if (!H.length) return;
+  k = (k + H.length) % H.length;
+  if (k === VIT.i) return;
+  VIT.i = k;
+  H.forEach((h, j) => { h.setAttribute('aria-current', j === k); h.classList.remove('corre'); });
+  H[k].querySelector('img').sizes = '(min-width: 768px) 65vw, 100vw';   // abierta, pide el render a su talla
+  programa();
+}
+function pintaVitrina() {
+  const lista = VIT.lista = filtrados();
+  VIT.i = -1;
+  $('vitrina').replaceChildren(...lista.map((p, k) => {
+    const h = nodo('button', 'apple-card toca obra grande hoja'), foto = nodo('span', 'obra-foto'), sello = etiqueta(deObra(p) ? 'Estructura' : 'Arquitectura', 'obra-sello');
+    const pie = nodo('span', 'foto-pie'), nombre = nodo('b', '', p.titulo), ver = nodo('span', 'obra-ver'), cuantas = p.piezas.length + p.extra.length;
+    h.dataset.slug = p.slug;
+    h.setAttribute('aria-label', p.titulo);
+    nombre.dataset.parte = 'nombre';
+    sello.style.setProperty('--c', colorDe(p));
+    ver.innerHTML = `<span>${cuantas} ${cuantas === 1 ? 'imagen' : 'imágenes'}</span><i>Ver proyecto <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i>`;
+    pie.append(nombre, nodo('small', '', [p.tipo, p.lugar].filter(Boolean).join(' · ')), ver);
+    foto.append(imagen(p.arch, p.portada, '(min-width: 768px) 14vw, 100vw'));
+    h.append(foto, nodo('span', 'hoja-n num', dos(k + 1)), nodo('span', 'hoja-lomo', p.titulo), nodo('span', 'obra-n num', `${dos(k + 1)} / ${dos(lista.length)}`), sello, pie);
+    h.onpointerenter = e => { if (e.pointerType === 'mouse') elige(k); };
+    h.onclick = () => { if (VIT.i === k) abreObra(p, h); else elige(k); };   // con el dedo: un toque abre la hoja, otro la ficha
+    return h;
+  }));
+  mideVitrina();
+  elige(0);
+}
+/** El ancho que tendra la hoja abierta: su rotulo se compone ya a esa medida. */
+function mideVitrina() {
+  const v = $('vitrina'), n = v.children.length;
+  if (!n || !v.clientWidth) return;
+  const hueco = parseFloat(getComputedStyle(v).columnGap) || 0;
+  v.style.setProperty('--ancho', ((v.clientWidth - hueco * (n - 1)) * (n > 1 ? 15 / (14 + n) : 1)).toFixed(1) + 'px');
+}
+addEventListener('resize', mideVitrina);
+$('vitrina').onpointerenter = e => { if (e.pointerType === 'mouse') { VIT.encima = true; programa(); } };
+$('vitrina').onpointerleave = () => { if (VIT.encima) { VIT.encima = false; programa(); } };
+new IntersectionObserver(es => { VIT.visible = es[es.length - 1].isIntersecting; programa(); }, { threshold: .35 }).observe($('vitrina'));
+document.addEventListener('visibilitychange', programa);
 function pintaMosaico(anima) {
   const lista = filtrados(), fotos = lista.reduce((n, p) => n + p.piezas.length + p.extra.length, 0);
   $('mosaico').replaceChildren(...lista.map(tarjetaObra));
+  pintaVitrina();
   $('mosaico').scrollLeft = 0;
   avanceCarrete();
   STICK.cifra($('cuenta'), lista.length, n => String(Math.round(n)));
   $('cuenta-que').textContent = `${lista.length === 1 ? 'proyecto' : 'proyectos'} · ${fotos} imágenes`;
-  if (anima) A($('mosaico'), [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], t(280));   // entra entero, de una pieza
+  if (anima) for (const x of [$('mosaico'), $('vitrina')]) A(x, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], t(280));   // entra entero, de una pieza
 }
 const sub = STICK.chips([['todas', 'Toda la arquitectura'], ['vivienda', 'Vivienda'], ['corporativo', 'Corporativa'], ['carpinteria', 'Carpintería']], 'todas', v => { filtro.sub = v; pintaMosaico(true); });
 sub.classList.add('fuera');
@@ -2229,6 +2309,7 @@ $('flujo').append(...ETAPAS.map((e, k) => {
   utiles.append(...UTILES.filter(u => u.etapa === k).map(u => {
     const c = nodo('span', 'util'), d = nodo('span', 'escudo'), m = nodo('img');
     m.src = u.logo; m.alt = ''; m.loading = 'lazy';
+    if (u.negativo) m.classList.add('negativo');
     d.style.setProperty('--c', u.color.replaceAll(',', ' '));
     d.append(m);
     c.append(d, u.nombre);
@@ -2444,7 +2525,7 @@ STICK.flecha(document.querySelector('.pie .flecha'));
 /* Lo que entra al llegar a la vista. */
 if (!STICK.quieto()) {
   const mira = new IntersectionObserver(lista => { for (const e of lista) if (e.isIntersecting) { e.target.classList.add('visto'); mira.unobserve(e.target); } }, { rootMargin: '0px 0px -8% 0px' });
-  for (const x of document.querySelectorAll('main .total, .filtros, .mosaico, .mac, main .titulillo, .rejilla, .bio > *, .cifras, .flujo, .enlaces, .cv')) { x.classList.add('asoma'); mira.observe(x); }
+  for (const x of document.querySelectorAll('main .total, .filtros, .mosaico, .vitrina, .mac, main .titulillo, .rejilla, .bio > *, .cifras, .flujo, .enlaces, .cv')) { x.classList.add('asoma'); mira.observe(x); }
 }
 /* Si la direccion cambia con la pagina abierta (un enlace pegado, atras y adelante), se obedece. */
 addEventListener('hashchange', () => {
