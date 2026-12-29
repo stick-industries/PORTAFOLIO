@@ -756,6 +756,8 @@ html.abierto .inicio *, html.abierto .inicio *::after { animation-play-state: ru
 /* ── Proyectos: el mosaico ─────────────────────────────────────────────
    Una rejilla densa con tres tamanos de tarjeta. Cada tarjeta es la portada
    del proyecto; al tocarla crece hasta ser su ficha. */
+/* La ventana de Mac va inclinada y asomaba 20 px por la derecha: la pagina no se desplaza de lado. */
+html { overflow-x: clip; }
 .filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 18px; }
 .filtros .segmento { width: min(100%, 390px); }
 /* Los subfiltros guardan su sitio en el computador (nada salta); en celular y iPad, donde caen a otro renglon, se recogen. */
@@ -771,7 +773,25 @@ html.abierto .inicio *, html.abierto .inicio *::after { animation-play-state: ru
 .foto-pie { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; padding: 44px 16px 14px; background: linear-gradient(transparent, rgb(10 11 11 / .8)); color: #ffffff; }
 .foto-pie b { font-size: 15px; line-height: 1.3; }
 .foto-pie small { font-size: 12px; color: rgb(255 255 255 / .78); }
-.obra-sello { position: absolute; top: 12px; left: 12px; gap: 6px; background: rgb(18 19 19 / .62); color: #ffffff; }
+.obra-sello { position: absolute; top: 12px; right: 12px; gap: 6px; background: rgb(18 19 19 / .62); color: #ffffff; }
+.obra::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .09); pointer-events: none; transition: box-shadow .3s var(--suave); }
+.obra-foto img { transition: scale .7s var(--salida), filter .45s var(--suave); }
+.obra-n { position: absolute; top: 15px; left: 17px; font-size: 12px; font-weight: 700; letter-spacing: .1em; color: #ffffff; opacity: .88; text-shadow: 0 1px 8px rgb(0 0 0 / .55); }
+.obra .foto-pie { padding: 72px 18px 16px; background: linear-gradient(transparent, rgb(10 11 11 / .5) 42%, rgb(10 11 11 / .92)); }
+.obra .foto-pie b { font-size: 16.5px; letter-spacing: -.015em; }
+.obra .foto-pie small { overflow: hidden; margin-top: 2px; white-space: nowrap; text-overflow: ellipsis; }
+.obra.grande .foto-pie b { font-size: clamp(22px, 2.5vw, 33px); line-height: 1.1; letter-spacing: -.035em; }
+.obra.grande .foto-pie small { margin-top: 5px; font-size: 13.5px; }
+.obra-ver { display: flex; align-items: center; justify-content: space-between; gap: 12px; overflow: hidden; margin-top: 11px; padding-top: 10px; border-top: 1px solid rgb(255 255 255 / .18); font-size: 12px; color: rgb(255 255 255 / .78); }
+.obra-ver i { display: inline-flex; align-items: center; gap: 6px; font-style: normal; font-weight: 700; color: #ffffff; }
+.obra-ver svg { width: 14px; height: 14px; transition: translate .3s var(--salida); }
+@media (hover: hover) and (pointer: fine) {
+  .obra:not(.grande) .obra-ver { max-height: 0; margin-top: 0; padding-top: 0; border-top-color: transparent; opacity: 0; transition: max-height .35s var(--salida), margin-top .35s var(--salida), padding-top .35s var(--salida), opacity .3s var(--suave), border-color .3s var(--suave); }
+  .obra:not(.grande):hover .obra-ver, .obra:not(.grande):focus-visible .obra-ver { max-height: 40px; margin-top: 11px; padding-top: 10px; border-top-color: rgb(255 255 255 / .18); opacity: 1; }
+  .obra:hover::after { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .36); }
+  .obra:hover .obra-ver svg { translate: 4px 0; }
+  .mosaico:has(.obra:hover) .obra:not(:hover) .obra-foto img { filter: brightness(.55) saturate(.8); }
+}
 .obra-sello::before { content: ''; width: 6px; height: 6px; border-radius: 99px; background: var(--c); }
 @media (hover: hover) and (pointer: fine) { .obra:hover .obra-foto img, .foto:hover img { scale: 1.04; } }
 /* En el celular el mosaico es un carrete: tarjetas altas que se pasan de lado, y debajo su avance. */
@@ -781,8 +801,9 @@ html.abierto .inicio *, html.abierto .inicio *::after { animation-play-state: ru
   .mosaico::-webkit-scrollbar { display: none; }
   .mosaico .obra { flex: none; width: min(82vw, 420px); aspect-ratio: 4 / 5; scroll-snap-align: center; }
   .foto-pie { padding: 70px 18px 18px; }
-  .foto-pie b { font-size: 20px; letter-spacing: -.02em; }
-  .foto-pie small { font-size: 13px; }
+  .foto-pie b, .obra .foto-pie b, .obra.grande .foto-pie b { font-size: 21px; line-height: 1.15; letter-spacing: -.025em; }
+  .foto-pie small, .obra.grande .foto-pie small { font-size: 13px; }
+  .obra .foto-pie { padding: 90px 18px 16px; }
   .carril { display: flex; align-items: center; gap: 12px; margin-top: 2px; font-size: 12px; color: var(--gris); }
   .carril i { position: relative; flex: 1; height: 3px; overflow: hidden; border-radius: 99px; background: var(--riel); }
   .carril i::after { content: ''; position: absolute; inset: 0; border-radius: 99px; background: var(--tinta); transform-origin: left; transform: scaleX(var(--p, .08)); }
@@ -793,7 +814,7 @@ html.abierto .inicio *, html.abierto .inicio *::after { animation-play-state: ru
   .obra.grande, .obra.ancha { grid-column: span 4; }
 }
 @media (min-width: 1024px) {
-  .mosaico { grid-template-columns: repeat(6, 1fr); grid-auto-rows: clamp(170px, 15vw, 250px); }
+  .mosaico { grid-template-columns: repeat(6, 1fr); grid-auto-rows: clamp(190px, 17vw, 290px); gap: 14px; }
 }
 
 /* ── Software ──────────────────────────────────────────────────────────
@@ -949,7 +970,7 @@ html.abierto .inicio *, html.abierto .inicio *::after { animation-play-state: ru
   .mac-partes { display: none; }
   .mac .btn-primary { margin-top: 16px; }
   .bio { gap: 30px; margin-top: 20px; }
-  .bio-texto:not(.abierta) .mas { display: none; }
+  .bio-texto:not(.abierta) .bio-mas { display: none; }
   .bio-texto:not(.abierta) .leer { display: inline-flex; align-items: center; min-height: 36px; margin-top: 6px; font-size: 14px; font-weight: 700; color: var(--tinta); text-decoration: underline; text-underline-offset: 4px; }
   .rueda { height: clamp(280px, 44vh, 360px); }
   .cifras { margin-top: 30px; }
@@ -1030,8 +1051,8 @@ html.abierto .inicio *, html.abierto .inicio *::after { animation-play-state: ru
         <div class="bio-texto">
           <p class="destacado">Un solo modelo digital desde el cálculo hasta la obra.</p>
           <p>Egresado de Ingeniería Civil en la UPB y en Especialización en Vías Terrestres, trabajo donde se cruzan el análisis estructural, el entorno <strong>BIM</strong> y la visualización. Cada proyecto nace de una única fuente de verdad: del mismo modelo salen las memorias, los despieces, las cantidades de obra y los renders sin retrabajos.</p>
-          <p class="mas">Modelo y detallo estructuras de concreto en Revit bajo la <strong>NSR-10</strong>, analizo en ETABS y llevo cada lámina a revisión estructural y construcción. Tras mi paso por obra como practicante residente, contrasto siempre lo que el plano ordena con lo que exige el acero en campo.</p>
-          <p class="mas">Cuando una tarea técnica se repite, la automatizo: creé <strong>ATLAS</strong> para diseñar y despiezar desde ETABS, y <strong>STICK PRO</strong>, una suite de herramientas para Revit en uso real. Aporto criterio de ingeniería y software propio.</p>
+          <p class="bio-mas">Modelo y detallo estructuras de concreto en Revit bajo la <strong>NSR-10</strong>, analizo en ETABS y llevo cada lámina a revisión estructural y construcción. Tras mi paso por obra como practicante residente, contrasto siempre lo que el plano ordena con lo que exige el acero en campo.</p>
+          <p class="bio-mas">Cuando una tarea técnica se repite, la automatizo: creé <strong>ATLAS</strong> para diseñar y despiezar desde ETABS, y <strong>STICK PRO</strong>, una suite de herramientas para Revit en uso real. Aporto criterio de ingeniería y software propio.</p>
           <button type="button" class="leer" id="leer">Leer más</button>
           <div><a class="btn-secondary chico" href="compartir/kevin-gil-cv.pdf" download>Descargar hoja de vida</a></div>
         </div>
@@ -1507,7 +1528,7 @@ window.STICK = Object.assign(window.STICK || {}, (() => {
 </script>
 <script>
 'use strict';
-const VERSION = 'v43';
+const VERSION = 'v44';
 const SITIO = 'https://stick-industries.github.io/PORTAFOLIO';
 const { nodo, trazo, A, t, fin } = STICK;
 const $ = id => document.getElementById(id);
@@ -2018,8 +2039,10 @@ function tarjetaObra(p, k) {
   sello.style.setProperty('--c', colorDe(p));
   nombre.dataset.parte = 'nombre';
   foto.append(imagen(p.arch, p.portada, sizes));
-  pie.append(nombre, nodo('small', '', p.tipo));
-  b.append(foto, sello, pie);
+  const cuantas = p.piezas.length + p.extra.length, ver = nodo('span', 'obra-ver');
+  ver.innerHTML = `<span>${cuantas} ${cuantas === 1 ? 'imagen' : 'imágenes'}</span><i>Ver proyecto <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i>`;
+  pie.append(nombre, nodo('small', '', [p.tipo, p.lugar].filter(Boolean).join(' · ')), ver);
+  b.append(foto, nodo('span', 'obra-n num', String(k + 1).padStart(2, '0')), sello, pie);
   b.onclick = () => abreObra(p, b);
 
   /* Con el cursor encima, la tarjeta va pasando las imagenes del proyecto. */
