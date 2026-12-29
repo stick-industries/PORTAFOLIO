@@ -808,37 +808,71 @@ html { overflow-x: clip; }
   .carril i { position: relative; flex: 1; height: 3px; overflow: hidden; border-radius: 99px; background: var(--riel); }
   .carril i::after { content: ''; position: absolute; inset: 0; border-radius: 99px; background: var(--tinta); transform-origin: left; transform: scaleX(var(--p, .08)); }
 }
-/* Desde el iPad, la vitrina: los proyectos son HOJAS de pie, una junto a otra.
-   La elegida se abre a lo ancho y muestra su render entero; las demas quedan en
-   lomo, con su nombre de canto. Cabe en una pantalla; pasa sola y se detiene con el cursor encima. */
-.vitrina { display: none; }
+/* La cinta: los proyectos escogidos, uno junto a otro y de lado. El que esta en turno va mostrando sus
+   vistas, por fuera y por dentro; las rayitas de arriba dicen cual. El nombre va debajo, fuera del render. */
 @keyframes hilo { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@media (min-width: 768px) {
-  .mosaico { display: none; }
-  .vitrina { display: flex; gap: 6px; height: clamp(400px, calc(100dvh - 330px), 720px); }
-  .obra.grande.hoja { position: relative; flex: 1 1 0; min-width: 0; height: 100%; border-radius: 16px; background: #1e1f1f; transition: flex-grow .75s var(--salida), scale .14s var(--salida); }
-  .obra.grande.hoja[aria-current='true'] { flex-grow: 15; }
-  .apple-card.toca.hoja:active { scale: .992; }
-  .hoja .obra-foto img { scale: 1.1; filter: brightness(.46) saturate(.6); transition: filter .6s var(--suave), scale 1.3s var(--salida); }
-  .hoja:hover .obra-foto img { scale: 1.1; }
-  .hoja[aria-current='true'] .obra-foto img { scale: 1; filter: none; }
-  .hoja-n { position: absolute; top: 16px; left: 0; right: 0; text-align: center; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; color: #ffffff; opacity: .82; transition: opacity .25s var(--suave); }
-  .hoja-lomo { position: absolute; left: 50%; bottom: 18px; max-height: 72%; overflow: hidden; translate: -50% 0; rotate: 180deg; writing-mode: vertical-rl; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; font-weight: 700; letter-spacing: .01em; color: #ffffff; text-shadow: 0 1px 10px rgb(0 0 0 / .8); transition: opacity .25s var(--suave); }
-  .hoja[aria-current='true'] .hoja-n, .hoja[aria-current='true'] .hoja-lomo { opacity: 0; }
-  /* El rotulo tiene ancho propio: asi no se recompone mientras la hoja se abre. */
-  .hoja .foto-pie { right: auto; width: var(--ancho, 60vw); padding: 120px 28px 26px; }
-  .hoja .foto-pie, .hoja .obra-sello, .hoja .obra-n { opacity: 0; transition: opacity .2s var(--suave); }
-  .hoja[aria-current='true'] .foto-pie, .hoja[aria-current='true'] .obra-sello, .hoja[aria-current='true'] .obra-n { opacity: 1; transition: opacity .45s var(--suave) .32s; }
-  .hoja .foto-pie::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(transparent, rgb(10 11 11 / .5) 42%, rgb(10 11 11 / .92)); }
-  .obra.hoja .foto-pie { background: none; }
-  .obra.hoja .foto-pie b { font-size: clamp(25px, 2.7vw, 40px); text-wrap: balance; }
-  .obra.hoja .foto-pie small { font-size: 14px; }
-  .hoja .obra-n { top: 20px; left: 26px; font-size: 13px; }
-  .hoja .obra-sello { top: 16px; right: 16px; }
-  .hoja .obra-ver { margin-top: 16px; padding-top: 13px; font-size: 13px; }
-  .hoja.corre::before { content: ''; position: absolute; z-index: 2; left: 28px; right: 28px; bottom: 11px; height: 2px; border-radius: 99px; background: #ffffff; transform-origin: left; animation: hilo 5.2s linear forwards; }
+@keyframes acerca { from { transform: scale(1); } to { transform: scale(1.07); } }
+.cinta { display: flex; gap: 20px; padding: 6px var(--der, 20px) 10px var(--izq, 20px); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--izq, 20px) var(--der, 20px); scrollbar-width: none; }
+.cinta::-webkit-scrollbar { display: none; }
+.pieza-obra { flex: none; width: clamp(260px, min(29vw, calc((100svh - 330px) * .8)), 540px); padding: 0; border: 0; background: none; color: var(--tinta); font: inherit; text-align: left; cursor: pointer; scroll-snap-align: start; }
+.marco-obra { display: block; position: relative; aspect-ratio: 4 / 5; border-radius: 28px; background: #101111; box-shadow: 0 26px 50px -30px rgb(0 0 0 / .8); isolation: isolate; }
+.pieza-obra .obra-foto { overflow: hidden; border-radius: inherit; }
+.pieza-obra .obra-foto img, .pieza-obra:hover .obra-foto img { scale: 1; opacity: 0; transition: opacity .9s var(--suave); }
+/* La foto es mas ancha que su marco y se corre un poco al deslizar (--d: que tan lejos del centro va la pieza). */
+.marco-obra:not(.lamina) .obra-foto img { left: -8%; width: 116%; max-width: none; translate: calc(var(--d, 0) * 6.5%) 0; }
+.donde { position: absolute; z-index: 2; left: 16px; bottom: 16px; padding: 8px 13px; border-radius: 99px; background: rgb(18 19 19 / .58); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: #ffffff; font-size: 12.5px; font-weight: 700; line-height: 1.2; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
+/* La luz del render en turno se riega por detras de la cinta. */
+#s-proyectos { position: relative; }
+.luz-obra { position: absolute; z-index: -1; inset: 90px -8vw -60px; pointer-events: none; -webkit-mask-image: radial-gradient(closest-side, #000 10%, transparent); mask-image: radial-gradient(closest-side, #000 10%, transparent); }
+.luz-obra canvas { position: absolute; inset: 0; width: 100%; height: 100%; filter: blur(34px); opacity: 0; transition: opacity 1.4s var(--suave); }
+.luz-obra canvas.ve { opacity: .5; }
+.light .luz-obra canvas.ve { opacity: .38; }
+@media (prefers-reduced-motion: no-preference) {
+  .cinta.asoma { opacity: 1; translate: none; }
+  .cinta .pieza-obra { transition: opacity .7s ease calc(var(--n) * 80ms), translate 1s var(--salida) calc(var(--n) * 80ms); }
+  .cinta.asoma:not(.visto) .pieza-obra { opacity: 0; translate: 90px 0; }
 }
-@media (min-width: 1024px) { .vitrina { gap: 8px; } .obra.grande.hoja { border-radius: 18px; } }
+.pieza-obra .obra-foto img.ve { opacity: 1; }
+.pieza-obra.turno .obra-foto img.ve { animation: acerca 6s ease-out forwards; }
+.marco-obra.lamina .obra-foto { background: #09090b; }
+.marco-obra.lamina .obra-foto img { object-fit: contain; }
+.rayas { position: absolute; z-index: 2; top: 16px; left: 20px; right: 20px; display: flex; gap: 5px; opacity: 0; transition: opacity .35s var(--suave); }
+.turno .rayas { opacity: 1; }
+.rayas i { position: relative; flex: 1; height: 3px; overflow: hidden; border-radius: 99px; background: rgb(255 255 255 / .38); box-shadow: 0 0 6px rgb(0 0 0 / .25); }
+.rayas i::after { content: ''; position: absolute; inset: 0; border-radius: 99px; background: #ffffff; transform: scaleX(0); transform-origin: left; }
+.rayas i.hecha::after { transform: none; }
+.rayas i.corre::after { animation: hilo 2.8s linear forwards; }
+.pieza-pie { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 4px 0; }
+.pieza-pie b { display: block; font-size: clamp(18px, 1.5vw, 23px); line-height: 1.15; letter-spacing: -.03em; }
+.pieza-pie small { display: block; margin-top: 4px; font-size: 13px; color: var(--gris); }
+.pieza-ir { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 99px; background: var(--v-fondo); box-shadow: var(--canto); transition: background .3s var(--suave), color .3s var(--suave); }
+.pieza-ir svg { width: 17px; height: 17px; }
+.turno .pieza-ir { background: var(--tinta); color: var(--inv); }
+.cabeza-obras { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+.cinta-mando { display: flex; align-items: center; gap: 10px; flex: none; font-size: 12.5px; color: var(--gris); }
+.cinta-mando .num { margin-right: 6px; }
+.cinta-mando .sig svg { rotate: 180deg; }
+.todos { margin-top: 26px; }
+@media (max-width: 767px) {
+  .cabeza-obras { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 12px; margin-bottom: 14px; }
+  .cabeza-obras > div:first-child { display: contents; }
+  .cabeza-obras .rotulo, .cabeza-obras .titulo { grid-column: 1 / -1; }
+  .cabeza-obras .titulo { font-size: min(8.2vw, 40px); white-space: nowrap; }
+  .cabeza-obras .bajada { margin: 0; font-size: 13.5px; }
+  .cinta-mando { margin-top: 8px; }
+  .cabeza-obras .bajada { margin-top: 8px; }
+  .cinta-mando .num, .cinta-mando .boton-caja { display: none; }
+  .cinta { gap: 12px; padding-inline: 10vw; scroll-padding-inline: 10vw; }
+  /* La vecina gira sobre su canto cercano: asi se asoma siempre. */
+  .pieza-obra { width: 80vw; scroll-snap-align: center; scroll-snap-stop: always; }
+  .marco-obra { aspect-ratio: auto; height: clamp(300px, calc(100svh - 372px), 114vw); transform-origin: calc(50% - var(--d, 0) * 50%) 50%; transform: perspective(1000px) rotateY(calc(var(--d, 0) * -14deg)) scale(calc(1 - max(var(--d, 0), -1 * var(--d, 0)) * .07)); transition: filter .5s var(--suave); }
+  .pieza-obra:not(.turno) .marco-obra { filter: brightness(.6); }
+  .pieza-obra:not(.turno) .pieza-pie { opacity: .35; }
+  .pieza-pie { padding-top: 14px; transition: opacity .4s var(--suave); }
+  .pieza-pie b { font-size: 21px; }
+}
+/* Con las barras de Safari puestas queda poca altura: menos aire arriba para que el nombre no caiga bajo el dock. */
+@media (max-width: 767px) and (max-height: 760px) { main > #s-proyectos { padding-top: 34px; } .marco-obra { height: clamp(290px, calc(100svh - 338px), 114vw); } }
 
 /* ── Software ──────────────────────────────────────────────────────────
    Solo las principales: ATLAS y STICK PRO en una ventana de Mac con sus
@@ -1046,15 +1080,21 @@ html { overflow-x: clip; }
 <div id="app" class="lienzo con-dock">
   <main>
     <section id="s-proyectos" aria-label="Proyectos">
-      <div class="total">
-        <p class="rotulo">Proyectos</p>
-        <p class="cifra-1 num" id="cuenta"></p>
-        <p class="muted" id="cuenta-que"></p>
+      <div class="luz-obra" id="luz-obra" aria-hidden="true"><canvas width="24" height="24"></canvas><canvas width="24" height="24"></canvas></div>
+      <div class="total cabeza-obras">
+        <div>
+          <p class="rotulo">Proyectos</p>
+          <h2 class="titulo">Por fuera y por dentro.</h2>
+          <p class="bajada" id="cuenta-que"></p>
+        </div>
+        <div class="cinta-mando"><span class="num" id="cinta-n"></span><button class="btn-secondary chico" id="ver-todos" aria-expanded="false" aria-controls="todos"></button></div>
       </div>
-      <div class="filtros" id="filtros"></div>
-      <div class="mosaico" id="mosaico"></div>
-      <div class="vitrina" id="vitrina"></div>
-      <p class="carril" id="carril" aria-hidden="true"><span>Deslice</span><i></i><span class="num" id="carril-n"></span></p>
+      <div class="cinta" id="cinta"></div>
+      <div class="todos" id="todos" hidden>
+        <div class="filtros" id="filtros"></div>
+        <div class="mosaico" id="mosaico"></div>
+        <p class="carril" id="carril" aria-hidden="true"><span>Deslice</span><i></i><span class="num" id="carril-n"></span></p>
+      </div>
     </section>
 
     <section id="s-software" aria-label="Software">
@@ -1554,7 +1594,7 @@ window.STICK = Object.assign(window.STICK || {}, (() => {
 </script>
 <script>
 'use strict';
-const VERSION = 'v45';
+const VERSION = 'v48';
 const SITIO = 'https://stick-industries.github.io/PORTAFOLIO';
 const { nodo, trazo, A, t, fin } = STICK;
 const $ = id => document.getElementById(id);
@@ -1695,6 +1735,19 @@ const ESTRUCTURALES = [
 ];
 
 const TODOS = [...PRINCIPALES, ...SECUNDARIOS, ...ESTRUCTURALES];
+
+/* Los que se muestran de entrada, en este orden: proyecto, nombre corto y las vistas que va pasando,
+   cada una con el espacio que se ve. El resto sale con «Ver los 12». */
+const SELECCION = [
+  ['cantabria-23', 'Cantabria 23', [[9, 'Fachada y piscina'], [13, 'Sala'], [5, 'Cocina'], [10, 'Alcoba']]],
+  ['coincafex', 'Coincafex', [[3, 'Fachada'], [5, 'Recepción'], [10, 'Sala de juntas'], [6, 'Oficinas']]],
+  ['cazadores', 'Cazadores', [[9, 'Fachada'], [5, 'Sala'], [6, 'Comedor'], [8, 'Piscina']]],
+  ['punta', 'Punta Ruitoque', [[7, 'Fachada'], [18, 'Alcoba'], [2, 'Teatro'], [21, 'Zona social']]],
+  ['gambita', 'Gambita', [[1, 'Estructura'], [2, 'Modelo en alambre'], [3, 'Entrepiso']]],
+  ['cantabria-1', 'Cantabria 1', [[7, 'Fachada'], [14, 'Sala'], [3, 'Cocina'], [4, 'Escalera']]],
+  ['casa-campo', 'Casa Campo', [[1, 'Fachada'], [2, 'Terraza'], [3, 'Jardín']]],
+  ['mediterranea', 'Cocina Mediterráneo', [[3, 'Barra'], [1, 'Cocina'], [2, 'Zona de cocción']]]
+];
 
 const GRUPOS = [
   { clave:'todos',       nombre:'Todos' },
@@ -1910,7 +1963,7 @@ const ORDEN = ['inicio', 'proyectos', 'software', 'sobre', 'contacto'];
 const pedido = decodeURIComponent(location.hash.slice(1)), proyecto = TODOS.find(p => p.slug === pedido);
 let seccion = 'inicio', porEspia = false, viajando = false, turno = 0;
 const anota = fragmento => history.replaceState(null, '', fragmento === 'inicio' ? location.pathname : '#' + fragmento);
-const techo = id => id === 'inicio' ? 0 : Math.round($('s-' + id).getBoundingClientRect().top + scrollY);
+const techo = id => id === 'inicio' ? 0 : Math.round(($('s-' + id) || $(id)).getBoundingClientRect().top + scrollY);
 /** Lleva la pagina hasta una seccion. El viaje se anima aqui, cuadro a cuadro:
     asi dura lo mismo en todos los navegadores y un gesto del usuario lo corta. */
 function irA(id, suave = true) {
@@ -2004,7 +2057,7 @@ function visor(p, lista, i) {
 function abreObra(p, origen) {
   const lista = [...p.piezas, ...p.extra];
   anota(p.slug);
-  STICK.ficha(origen || (() => [...document.querySelectorAll(`.obra[data-slug="${p.slug}"]`)].find(x => x.offsetParent)), { etiqueta: p.titulo, color: colorDe(p), alCerrar: () => anota(seccion) }, (cuerpo, f) => {
+  return STICK.ficha(origen || (() => [...document.querySelectorAll(`.obra[data-slug="${p.slug}"]`)].find(x => x.offsetParent)), { etiqueta: p.titulo, color: colorDe(p), alCerrar: () => anota(seccion) }, (cuerpo, f) => {
     cuerpo.className = 'ficha-in';
     const tope = nodo('div', 'ficha-tope'), enviar = nodo('button', 'boton-caja'), titulo = nodo('h2', 'titulo', p.titulo);
     const ICONO_ENVIAR = trazo('<path d="M12 2v13"/><path d="m16 6-4-4-4 4"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>', 17);
@@ -2091,68 +2144,122 @@ function avanceCarrete() {
   $('carril-n').textContent = n ? `${Math.min(n, Math.round(p * (n - 1)) + 1)} / ${n}` : '';
 }
 $('mosaico').addEventListener('scroll', avanceCarrete, { passive: true });
-/* La vitrina (desde el iPad): cada proyecto es una hoja de pie; la elegida se abre a lo ancho.
-   Pasa sola cada 5 s; se detiene con el cursor encima, fuera de pantalla o con una ficha abierta. */
-const VIT = { lista: [], i: -1, reloj: 0, visible: false, encima: false };
-const dos = n => String(n).padStart(2, '0');
-function programa() {
-  clearTimeout(VIT.reloj);
-  const h = $('vitrina').children[VIT.i]; if (!h) return;
-  const puede = VIT.visible && !VIT.encima && !document.hidden && !STICK.quieto() && VIT.lista.length > 1 && innerWidth >= 768;
-  h.classList.remove('corre');
-  if (puede) { void h.offsetWidth; h.classList.add('corre'); VIT.reloj = setTimeout(() => document.body.classList.contains('bloqueado') ? programa() : elige(VIT.i + 1), 5200); }
+/* La cinta: los proyectos de SELECCION. En turno va el que marca el desplazamiento, o el que tenga el
+   cursor encima; solo ese pasa sus vistas, y se detiene fuera de pantalla o con una ficha abierta. */
+const CIN = { i: -1, reloj: 0, visible: false, encima: false };
+const FLECHA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+/** Pinta en pequenito la imagen en turno detras de la cinta; el desenfoque la vuelve pura luz. */
+function riega(m) {
+  if (!m.naturalWidth) { m.addEventListener('load', () => { if (m.classList.contains('ve') && m.closest('.turno')) riega(m); }, { once: true }); return; }
+  const [a, b] = $('luz-obra').children, nuevo = a.classList.contains('ve') ? b : a;
+  nuevo.getContext('2d').drawImage(m, 0, 0, 24, 24);
+  a.classList.toggle('ve', nuevo === a); b.classList.toggle('ve', nuevo === b);
 }
-function elige(k) {
-  const H = [...$('vitrina').children]; if (!H.length) return;
-  k = (k + H.length) % H.length;
-  if (k === VIT.i) return;
-  VIT.i = k;
-  H.forEach((h, j) => { h.setAttribute('aria-current', j === k); h.classList.remove('corre'); });
-  H[k].querySelector('img').sizes = '(min-width: 768px) 65vw, 100vw';   // abierta, pide el render a su talla
+/** Muestra la vista v de una pieza. Las imagenes se piden cuando hacen falta, no al abrir la pagina. */
+function vista(h, v) {
+  const foto = h.querySelector('.obra-foto'), { p, vistas } = h.datos;
+  h.v = v = (v + vistas.length) % vistas.length;
+  const pide = k => foto.querySelector(`[data-k="${k}"]`) || (() => { const m = imagen(p.arch, vistas[k][0], '(min-width: 768px) 60vw, 190vw'); m.loading = k ? 'eager' : 'lazy'; m.dataset.k = k; foto.append(m); return m; })();
+  const m = pide(v), muestra = () => { if (h.v !== v) return; for (const x of foto.children) x.classList.toggle('ve', x === m); setTimeout(() => { if (h.v === v) h.querySelector('.donde').textContent = vistas[v][1]; }, 320); if (h.classList.contains('turno')) riega(m); };
+  if (m.complete || !foto.querySelector('.ve')) muestra(); else m.addEventListener('load', muestra, { once: true });
+  if (h.classList.contains('turno')) pide((v + 1) % vistas.length);
+  h.querySelectorAll('.rayas i').forEach((r, k) => { r.className = k < v ? 'hecha' : ''; });
+}
+function programa() {
+  clearTimeout(CIN.reloj);
+  const h = $('cinta').children[CIN.i]; if (!h) return;
+  const r = h.querySelectorAll('.rayas i')[h.v];
+  r.className = '';
+  if (!CIN.visible || document.hidden || STICK.quieto()) { r.className = 'hecha'; return; }
+  void r.offsetWidth; r.className = 'corre';
+  CIN.reloj = setTimeout(() => { if (!document.body.classList.contains('bloqueado')) pasaTurno(h); programa(); }, 2800);
+}
+/** Cambia de vista la siguiente pieza que se vea entera: en el computador se van alternando; en el celular solo hay una. */
+function pasaTurno(h) {
+  const c = $('cinta'), H = [...c.children], ancho = c.clientWidth;
+  const enteras = CIN.encima ? [h] : H.filter(x => { const r = x.getBoundingClientRect(); return r.left >= -2 && r.right <= ancho + 2; });
+  const sig = enteras.length ? enteras[(enteras.indexOf(h) + 1) % enteras.length] : h;
+  enTurno(H.indexOf(sig));
+  vista(sig, sig.v + 1);
+}
+function enTurno(k) {
+  if (k === CIN.i) return;
+  CIN.i = k;
+  [...$('cinta').children].forEach((h, j) => h.classList.toggle('turno', j === k));
+  $('cinta-n').textContent = `${k + 1} / ${SELECCION.length}`;
+  vista($('cinta').children[k], $('cinta').children[k].v);
   programa();
 }
-function pintaVitrina() {
-  const lista = VIT.lista = filtrados();
-  VIT.i = -1;
-  $('vitrina').replaceChildren(...lista.map((p, k) => {
-    const h = nodo('button', 'apple-card toca obra grande hoja'), foto = nodo('span', 'obra-foto'), sello = etiqueta(deObra(p) ? 'Estructura' : 'Arquitectura', 'obra-sello');
-    const pie = nodo('span', 'foto-pie'), nombre = nodo('b', '', p.titulo), ver = nodo('span', 'obra-ver'), cuantas = p.piezas.length + p.extra.length;
-    h.dataset.slug = p.slug;
-    h.setAttribute('aria-label', p.titulo);
-    nombre.dataset.parte = 'nombre';
-    sello.style.setProperty('--c', colorDe(p));
-    ver.innerHTML = `<span>${cuantas} ${cuantas === 1 ? 'imagen' : 'imágenes'}</span><i>Ver proyecto <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i>`;
-    pie.append(nombre, nodo('small', '', [p.tipo, p.lugar].filter(Boolean).join(' · ')), ver);
-    foto.append(imagen(p.arch, p.portada, '(min-width: 768px) 14vw, 100vw'));
-    h.append(foto, nodo('span', 'hoja-n num', dos(k + 1)), nodo('span', 'hoja-lomo', p.titulo), nodo('span', 'obra-n num', `${dos(k + 1)} / ${dos(lista.length)}`), sello, pie);
-    h.onpointerenter = e => { if (e.pointerType === 'mouse') elige(k); };
-    h.onclick = () => { if (VIT.i === k) abreObra(p, h); else elige(k); };   // con el dedo: un toque abre la hoja, otro la ficha
+function sigueCinta() {
+  const c = $('cinta'), H = [...c.children], tramo = c.scrollWidth - c.clientWidth, x = c.scrollLeft, p = tramo > 4 ? Math.max(0, Math.min(1, x / tramo)) : 0;
+  if (!H.length) return;
+  /* En el celular se mide por pieza (la vecina ya va de lado); en el computador, por el ancho de la ventana. */
+  const medio = x + c.clientWidth / 2, largo = innerWidth < 768 ? H[1].offsetLeft - H[0].offsetLeft : c.clientWidth / 2, quieto = STICK.quieto();
+  const lejos = H.map(h => h.offsetLeft - c.offsetLeft * (h.offsetParent !== c) + h.offsetWidth / 2 - medio);
+  H.forEach((h, k) => h.style.setProperty('--d', quieto ? 0 : Math.max(-1, Math.min(1, lejos[k] / largo)).toFixed(3)));
+  if (!CIN.encima) enTurno(Math.round(p * (H.length - 1)));
+}
+/** Las flechas del computador: corre la cinta una pieza, animada aqui como el viaje de la pagina. */
+function corre(d) {
+  const c = $('cinta'), paso = c.children[1].offsetLeft - c.children[0].offsetLeft, de = c.scrollLeft, a = Math.max(0, Math.min(c.scrollWidth - c.clientWidth, (Math.round(de / paso) + d) * paso)), t0 = performance.now(), yo = corre.yo = (corre.yo || 0) + 1;
+  c.style.scrollSnapType = 'none';
+  const cada = ahora => {
+    if (yo !== corre.yo) return;
+    const p = STICK.quieto() ? 1 : Math.min(1, Math.max(0, ahora - t0) / 520);
+    c.scrollLeft = de + (a - de) * (1 - Math.pow(1 - p, 3));
+    if (p < 1) requestAnimationFrame(cada); else c.style.scrollSnapType = '';
+  };
+  requestAnimationFrame(cada);
+}
+/** La ficha nace de la foto que se estaba viendo y vuelve a ella: la piel de la ficha lleva esa misma imagen, en su mismo sitio. */
+function abreConFoto(p, marco) {
+  const m = marco.querySelector('img.ve'), piel = abreObra(p, marco).cuerpo.parentElement.querySelector('.piel');
+  if (!m || !m.naturalWidth) return;
+  const r = m.getBoundingClientRect(), base = piel.getBoundingClientRect(), k = (p.lamina ? Math.min : Math.max)(r.width / m.naturalWidth, r.height / m.naturalHeight), w = m.naturalWidth * k, h = m.naturalHeight * k;
+  piel.style.background = `#101111 url("${m.currentSrc}") ${r.left - base.left + (r.width - w) / 2}px ${r.top - base.top + (r.height - h) / 2}px / ${w}px ${h}px no-repeat`;
+}
+function pintaCinta() {
+  $('cinta').replaceChildren(...SELECCION.map(([slug, corto, vistas], k) => {
+    const p = TODOS.find(x => x.slug === slug), h = nodo('button', 'pieza-obra'), marco = nodo('span', 'obra marco-obra' + (p.lamina ? ' lamina' : '')), rayas = nodo('span', 'rayas'), pie = nodo('span', 'pieza-pie'), texto = nodo('span'), ir = nodo('span', 'pieza-ir');
+    h.datos = { p, vistas }; h.v = 0;
+    h.setAttribute('aria-label', `Ver ${p.titulo}`);
+    marco.dataset.slug = p.slug;
+    rayas.append(...vistas.map(() => nodo('i')));
+    marco.append(nodo('span', 'obra-foto'), rayas, nodo('span', 'donde', vistas[0][1]));
+    h.style.setProperty('--n', Math.min(k, 4));
+    texto.append(nodo('b', '', corto), nodo('small', '', p.tipo));
+    ir.innerHTML = FLECHA;
+    pie.append(texto, ir);
+    h.append(marco, pie);
+    h.onpointerenter = e => { if (e.pointerType === 'mouse') { CIN.encima = true; enTurno(k); } };
+    h.onclick = () => abreConFoto(p, marco);
+    vista(h, 0);
     return h;
   }));
-  mideVitrina();
-  elige(0);
+  const ant = STICK.boton('volver', 'Anteriores', () => corre(-1)), sig = STICK.boton('volver', 'Siguientes', () => corre(1));
+  sig.classList.add('sig');
+  $('cinta-n').after(ant, sig);
+  mideCinta();
+  sigueCinta();
 }
-/** El ancho que tendra la hoja abierta: su rotulo se compone ya a esa medida. */
-function mideVitrina() {
-  const v = $('vitrina'), n = v.children.length;
-  if (!n || !v.clientWidth) return;
-  const hueco = parseFloat(getComputedStyle(v).columnGap) || 0;
-  v.style.setProperty('--ancho', ((v.clientWidth - hueco * (n - 1)) * (n > 1 ? 15 / (14 + n) : 1)).toFixed(1) + 'px');
+/** De borde a borde: la cinta sale de los margenes de la pagina, pero su primera pieza queda alineada con el titulo. */
+function mideCinta() {
+  const c = $('cinta'), padre = c.parentElement, r = padre.getBoundingClientRect(), e = getComputedStyle(padre), ancho = document.documentElement.clientWidth;
+  if (!r.width) return;
+  const izq = r.left + parseFloat(e.paddingLeft), der = ancho - r.right + parseFloat(e.paddingRight);
+  c.style.cssText = `margin-left:${-izq}px;width:${ancho}px;--izq:${izq}px;--der:${der}px`;
+  sigueCinta();
 }
-addEventListener('resize', mideVitrina);
-$('vitrina').onpointerenter = e => { if (e.pointerType === 'mouse') { VIT.encima = true; programa(); } };
-$('vitrina').onpointerleave = () => { if (VIT.encima) { VIT.encima = false; programa(); } };
-new IntersectionObserver(es => { VIT.visible = es[es.length - 1].isIntersecting; programa(); }, { threshold: .35 }).observe($('vitrina'));
+let porSeguir = false;
+$('cinta').addEventListener('scroll', () => { if (!porSeguir) { porSeguir = true; requestAnimationFrame(() => { porSeguir = false; sigueCinta(); }); } }, { passive: true });
+$('cinta').onpointerleave = () => { CIN.encima = false; };
+new IntersectionObserver(es => { CIN.visible = es[es.length - 1].isIntersecting; programa(); }, { threshold: .3 }).observe($('cinta'));
 document.addEventListener('visibilitychange', programa);
 function pintaMosaico(anima) {
-  const lista = filtrados(), fotos = lista.reduce((n, p) => n + p.piezas.length + p.extra.length, 0);
-  $('mosaico').replaceChildren(...lista.map(tarjetaObra));
-  pintaVitrina();
+  $('mosaico').replaceChildren(...filtrados().map(tarjetaObra));
   $('mosaico').scrollLeft = 0;
   avanceCarrete();
-  STICK.cifra($('cuenta'), lista.length, n => String(Math.round(n)));
-  $('cuenta-que').textContent = `${lista.length === 1 ? 'proyecto' : 'proyectos'} · ${fotos} imágenes`;
-  if (anima) for (const x of [$('mosaico'), $('vitrina')]) A(x, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], t(280));   // entra entero, de una pieza
+  if (anima) A($('mosaico'), [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], t(280));   // entra entero, de una pieza
 }
 const sub = STICK.chips([['todas', 'Toda la arquitectura'], ['vivienda', 'Vivienda'], ['corporativo', 'Corporativa'], ['carpinteria', 'Carpintería']], 'todas', v => { filtro.sub = v; pintaMosaico(true); });
 sub.classList.add('fuera');
@@ -2161,7 +2268,13 @@ $('filtros').append(STICK.segmento({
   valor: 'todos', etiqueta: 'Disciplina',
   alCambiar: v => { filtro.disc = v; filtro.sub = 'todas'; sub.pone('todas'); sub.classList.toggle('fuera', v !== 'arq'); pintaMosaico(true); }
 }), sub);
-pintaMosaico(false);
+pintaCinta();
+new ResizeObserver(mideCinta).observe(document.documentElement);
+$('cuenta-que').textContent = `${TODOS.length} proyectos · ${TODOS.reduce((n, p) => n + p.piezas.length + p.extra.length, 0)} imágenes`;
+/* El resto del archivo se pinta solo si lo piden. */
+const verTodos = $('ver-todos'), rotulaTodos = () => { verTodos.textContent = $('todos').hidden ? `Ver los ${TODOS.length}` : 'Ocultar'; verTodos.setAttribute('aria-expanded', !$('todos').hidden); };
+verTodos.onclick = () => { $('todos').hidden = !$('todos').hidden; rotulaTodos(); if ($('todos').hidden) $('mosaico').replaceChildren(); else pintaMosaico(true); irA($('todos').hidden ? 'proyectos' : 'todos'); };
+rotulaTodos();
 
 /* =================================================================
    SOFTWARE
@@ -2525,7 +2638,7 @@ STICK.flecha(document.querySelector('.pie .flecha'));
 /* Lo que entra al llegar a la vista. */
 if (!STICK.quieto()) {
   const mira = new IntersectionObserver(lista => { for (const e of lista) if (e.isIntersecting) { e.target.classList.add('visto'); mira.unobserve(e.target); } }, { rootMargin: '0px 0px -8% 0px' });
-  for (const x of document.querySelectorAll('main .total, .filtros, .mosaico, .vitrina, .mac, main .titulillo, .rejilla, .bio > *, .cifras, .flujo, .enlaces, .cv')) { x.classList.add('asoma'); mira.observe(x); }
+  for (const x of document.querySelectorAll('main .total, .filtros, .mosaico, .cinta, .mac, main .titulillo, .rejilla, .bio > *, .cifras, .flujo, .enlaces, .cv')) { x.classList.add('asoma'); mira.observe(x); }
 }
 /* Si la direccion cambia con la pagina abierta (un enlace pegado, atras y adelante), se obedece. */
 addEventListener('hashchange', () => {
