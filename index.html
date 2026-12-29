@@ -753,61 +753,53 @@ html.abierto .inicio *, html.abierto .inicio *::after { animation-play-state: ru
   .asoma { opacity: 1; translate: none; transition: none; }
 }
 
-/* ── Proyectos: el mosaico ─────────────────────────────────────────────
-   Una rejilla densa con tres tamanos de tarjeta. Cada tarjeta es la portada
-   del proyecto; al tocarla crece hasta ser su ficha. */
 /* La ventana de Mac va inclinada y asomaba 20 px por la derecha: la pagina no se desplaza de lado. */
 html { overflow-x: clip; }
-.filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 18px; }
-.filtros .segmento { width: min(100%, 390px); }
-/* Los subfiltros guardan su sitio en el computador (nada salta); en celular y iPad, donde caen a otro renglon, se recogen. */
-.filtros .fuera { visibility: hidden; }
-@media (max-width: 1023px) { .filtros .fuera { display: none; } }
-.mosaico { display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: 150px; grid-auto-flow: dense; gap: 12px; }
+/* ── Proyectos ───────────────────────────────────────────────────────── */
 .obra { overflow: hidden; padding: 0; text-align: left; }
-.obra.grande { grid-column: span 2; grid-row: span 2; }
-.obra.ancha { grid-column: span 2; }
 .obra-foto { position: absolute; inset: 0; }
-.obra-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale .7s var(--salida); }
-/* El rotulo va sobre la foto: blanco en los dos temas. */
-.foto-pie { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; padding: 44px 16px 14px; background: linear-gradient(transparent, rgb(10 11 11 / .8)); color: #ffffff; }
-.foto-pie b { font-size: 15px; line-height: 1.3; }
-.foto-pie small { font-size: 12px; color: rgb(255 255 255 / .78); }
-.obra-sello { position: absolute; top: 12px; right: 12px; gap: 6px; background: rgb(18 19 19 / .62); color: #ffffff; }
+.obra-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .obra::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .09); pointer-events: none; transition: box-shadow .3s var(--suave); }
-.obra-foto img { transition: scale .7s var(--salida), filter .45s var(--suave); }
-.obra-n { position: absolute; top: 15px; left: 17px; font-size: 12px; font-weight: 700; letter-spacing: .1em; color: #ffffff; opacity: .88; text-shadow: 0 1px 8px rgb(0 0 0 / .55); }
-.obra .foto-pie { padding: 72px 18px 16px; background: linear-gradient(transparent, rgb(10 11 11 / .5) 42%, rgb(10 11 11 / .92)); }
-.obra .foto-pie b { font-size: 16.5px; letter-spacing: -.015em; }
-.obra .foto-pie small { overflow: hidden; margin-top: 2px; white-space: nowrap; text-overflow: ellipsis; }
-.obra.grande .foto-pie b { font-size: clamp(22px, 2.5vw, 33px); line-height: 1.1; letter-spacing: -.035em; }
-.obra.grande .foto-pie small { margin-top: 5px; font-size: 13.5px; }
-.obra-ver { display: flex; align-items: center; justify-content: space-between; gap: 12px; overflow: hidden; margin-top: 11px; padding-top: 10px; border-top: 1px solid rgb(255 255 255 / .18); font-size: 12px; color: rgb(255 255 255 / .78); }
-.obra-ver i { display: inline-flex; align-items: center; gap: 6px; font-style: normal; font-weight: 700; color: #ffffff; }
-.obra-ver svg { width: 14px; height: 14px; transition: translate .3s var(--salida); }
+/* El archivo: un panel aparte con todos los proyectos en collage. Cada fila reparte su ancho segun la
+   proporcion de sus piezas (--r), asi nunca queda un hueco; el rotulo y las etiquetas van sobre la foto. */
+.archivo { max-width: 1480px; }
+.archivo-cabeza { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 28px; margin-bottom: 22px; }
+.archivo .etiquetas-filtro { display: flex; flex-wrap: wrap; gap: 8px; }
+.etiquetas-filtro button { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 15px; border-radius: 99px; background: rgb(var(--T) / .08); color: var(--tinta-2); font-size: 13px; white-space: nowrap; transition: background .3s var(--suave), color .3s var(--suave); }
+.etiquetas-filtro button small { font-size: 11.5px; opacity: .6; }
+.etiquetas-filtro button[aria-pressed='true'] { background: var(--tinta); color: var(--inv); font-weight: 700; }
+.collage { display: grid; gap: 10px; }
+.collage-fila { display: flex; gap: 10px; max-height: 62vh; }
+.pieza-collage { position: relative; flex: var(--r) 1 0; min-width: 0; border-radius: 20px; background: #101111; color: #ffffff; cursor: pointer; }
+.pieza-collage.en-plano .obra-foto { background: #09090b; }
+.pieza-collage.en-plano .obra-foto img { object-fit: contain; }
+.pieza-collage .obra-foto { overflow: hidden; border-radius: inherit; }
+.pieza-collage .obra-foto img { transition: scale .9s var(--salida); }
+.collage-pie { position: absolute; left: 0; right: 0; bottom: 0; padding: 60px 16px 15px; border-radius: 0 0 20px 20px; background: linear-gradient(transparent, rgb(10 11 11 / .82)); }
+.collage-pie b { display: block; font-size: 16px; line-height: 1.2; letter-spacing: -.02em; }
+.collage-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.collage-tags span { padding: 4px 9px; border-radius: 99px; background: rgb(255 255 255 / .17); font-size: 11px; font-weight: 700; line-height: 1.2; }
+.collage-tags .disc { background: #ffffff; color: #1e1f1f; }
 @media (hover: hover) and (pointer: fine) {
-  .obra:not(.grande) .obra-ver { max-height: 0; margin-top: 0; padding-top: 0; border-top-color: transparent; opacity: 0; transition: max-height .35s var(--salida), margin-top .35s var(--salida), padding-top .35s var(--salida), opacity .3s var(--suave), border-color .3s var(--suave); }
-  .obra:not(.grande):hover .obra-ver, .obra:not(.grande):focus-visible .obra-ver { max-height: 40px; margin-top: 11px; padding-top: 10px; border-top-color: rgb(255 255 255 / .18); opacity: 1; }
-  .obra:hover::after { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .36); }
-  .obra:hover .obra-ver svg { translate: 4px 0; }
-  .mosaico:has(.obra:hover) .obra:not(:hover) .obra-foto img { filter: brightness(.55) saturate(.8); }
+  .pieza-collage:hover .obra-foto img { scale: 1.05; }
+  .pieza-collage:hover::after { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .4); }
 }
-.obra-sello::before { content: ''; width: 6px; height: 6px; border-radius: 99px; background: var(--c); }
-@media (hover: hover) and (pointer: fine) { .obra:hover .obra-foto img, .foto:hover img { scale: 1.04; } }
-/* En el celular el mosaico es un carrete: tarjetas altas que se pasan de lado, y debajo su avance. */
-.carril { display: none; }
 @media (max-width: 767px) {
-  .mosaico { display: flex; gap: 12px; margin-inline: -20px; padding: 4px 20px 16px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
-  .mosaico::-webkit-scrollbar { display: none; }
-  .mosaico .obra { flex: none; width: min(82vw, 420px); aspect-ratio: 4 / 5; scroll-snap-align: center; }
-  .foto-pie { padding: 70px 18px 18px; }
-  .foto-pie b, .obra .foto-pie b, .obra.grande .foto-pie b { font-size: 21px; line-height: 1.15; letter-spacing: -.025em; }
-  .foto-pie small, .obra.grande .foto-pie small { font-size: 13px; }
-  .obra .foto-pie { padding: 90px 18px 16px; }
-  .carril { display: flex; align-items: center; gap: 12px; margin-top: 2px; font-size: 12px; color: var(--gris); }
-  .carril i { position: relative; flex: 1; height: 3px; overflow: hidden; border-radius: 99px; background: var(--riel); }
-  .carril i::after { content: ''; position: absolute; inset: 0; border-radius: 99px; background: var(--tinta); transform-origin: left; transform: scaleX(var(--p, .08)); }
+  .archivo { padding-inline: 12px; }
+  .archivo > .ficha-tope, .archivo-cabeza { padding-inline: 8px; }
+  .ficha-in.archivo .ficha-tope { margin-bottom: 16px; }
+  .archivo-cabeza { gap: 14px; margin-bottom: 14px; }
+  .archivo .etiquetas-filtro { flex-wrap: nowrap; margin-inline: -20px; padding-inline: 20px; overflow-x: auto; width: 100vw; scrollbar-width: none; }
+  .etiquetas-filtro::-webkit-scrollbar { display: none; }
+  .collage, .collage-fila { gap: 7px; }
+  .pieza-collage { border-radius: 16px; }
+  .collage-pie { padding: 44px 12px 11px; border-radius: 0 0 16px 16px; }
+  .collage-pie b { font-size: 14px; }
+  .collage-tags { margin-top: 6px; }
+  .collage-tags span { padding: 3px 8px; font-size: 10.5px; }
+  .collage-fila:not(.sola) .disc:not(:only-child) { display: none; }   /* en la pieza angosta cabe una: la mas precisa */
 }
+
 /* La cinta: los proyectos escogidos, uno junto a otro y de lado. El que esta en turno va mostrando sus
    vistas, por fuera y por dentro; las rayitas de arriba dicen cual. El nombre va debajo, fuera del render. */
 @keyframes hilo { from { transform: scaleX(0); } to { transform: scaleX(1); } }
@@ -819,7 +811,7 @@ html { overflow-x: clip; }
 .pieza-obra .obra-foto { overflow: hidden; border-radius: inherit; }
 .pieza-obra .obra-foto img, .pieza-obra:hover .obra-foto img { scale: 1; opacity: 0; transition: opacity .9s var(--suave); }
 /* La foto es mas ancha que su marco y se corre un poco al deslizar (--d: que tan lejos del centro va la pieza). */
-.marco-obra:not(.lamina) .obra-foto img { left: -8%; width: 116%; max-width: none; translate: calc(var(--d, 0) * 6.5%) 0; }
+.marco-obra:not(.en-plano) .obra-foto img { left: -8%; width: 116%; max-width: none; translate: calc(var(--d, 0) * 6.5%) 0; }
 .donde { position: absolute; z-index: 2; left: 16px; bottom: 16px; padding: 8px 13px; border-radius: 99px; background: rgb(18 19 19 / .58); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: #ffffff; font-size: 12.5px; font-weight: 700; line-height: 1.2; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
 /* La luz del render en turno se riega por detras de la cinta. */
 #s-proyectos { position: relative; }
@@ -834,8 +826,8 @@ html { overflow-x: clip; }
 }
 .pieza-obra .obra-foto img.ve { opacity: 1; }
 .pieza-obra.turno .obra-foto img.ve { animation: acerca 6s ease-out forwards; }
-.marco-obra.lamina .obra-foto { background: #09090b; }
-.marco-obra.lamina .obra-foto img { object-fit: contain; }
+.marco-obra.en-plano .obra-foto { background: #09090b; }
+.marco-obra.en-plano .obra-foto img { object-fit: contain; }
 .rayas { position: absolute; z-index: 2; top: 16px; left: 20px; right: 20px; display: flex; gap: 5px; opacity: 0; transition: opacity .35s var(--suave); }
 .turno .rayas { opacity: 1; }
 .rayas i { position: relative; flex: 1; height: 3px; overflow: hidden; border-radius: 99px; background: rgb(255 255 255 / .38); box-shadow: 0 0 6px rgb(0 0 0 / .25); }
@@ -852,7 +844,6 @@ html { overflow-x: clip; }
 .cinta-mando { display: flex; align-items: center; gap: 10px; flex: none; font-size: 12.5px; color: var(--gris); }
 .cinta-mando .num { margin-right: 6px; }
 .cinta-mando .sig svg { rotate: 180deg; }
-.todos { margin-top: 26px; }
 @media (max-width: 767px) {
   .cabeza-obras { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 12px; margin-bottom: 14px; }
   .cabeza-obras > div:first-child { display: contents; }
@@ -919,6 +910,7 @@ html { overflow-x: clip; }
 .rejilla { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 @media (min-width: 768px) { .rejilla { grid-template-columns: repeat(3, 1fr); } }
 @media (min-width: 1280px) { .rejilla { grid-template-columns: repeat(4, 1fr); } }
+.mac .frase, .mac > div > .pieza-ir { display: none; }
 .app { display: flex; flex-direction: column; gap: 10px; padding: 16px; text-align: left; }
 .app-cabeza { display: flex; align-items: center; gap: 12px; }
 .app .nombre { font-size: 15px; }
@@ -1020,20 +1012,43 @@ html { overflow-x: clip; }
 @media (max-width: 767px) {
   main > section { padding-top: 60px; }
   .titulo { font-size: clamp(35px, 9.6vw, 44px); }
-  .ventanas { gap: 46px; margin: 26px 0 40px; }
-  .mac { gap: 18px; }
+  .bajada:not(#cuenta-que) { display: none; }
+  .solo-ancho { display: none; }
+  /* Las dos grandes van de lado: su ventana, el nombre y una frase. Lo demas esta en su ficha. */
+  .ventanas { display: flex; gap: 14px; margin: 4px -20px 26px; padding: 6px 20px 26px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; scrollbar-width: none; }
+  .ventanas::-webkit-scrollbar { display: none; }
+  .mac { flex: none; display: flex; flex-direction: column; align-items: stretch; gap: 16px; width: 82vw; scroll-snap-align: start; cursor: pointer; }
   .mac .mac-media { order: -1; }
-  .mac h3 { margin: 10px 0 8px; font-size: 34px; }
-  .mac .que { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; font-size: 14.5px; }
-  .mac-cifras { margin: 16px 0 0; padding: 14px 0; }
-  .mac-partes { display: none; }
-  .mac .btn-primary { margin-top: 16px; }
+  .mac .mac-tabs, .mac .que, .mac .mac-cifras, .mac .mac-partes, .mac .btn-primary, .mac .mac-marca > span:last-child { display: none; }
+  .mac .ventana { box-shadow: 0 0 0 1px rgb(var(--T) / .14), 0 22px 34px -22px rgb(0 0 0 / .7); }
+  .mac > div:first-child { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 13px; }
+  .mac .mac-marca { grid-row: 1 / 3; }
+  .mac h3 { margin: 0; align-self: end; font-size: 20px; letter-spacing: -.03em; }
+  .mac .frase { display: block; grid-column: 2; align-self: start; margin-top: 3px; font-size: 13px; line-height: 1.35; color: var(--gris); }
+  .mac > div > .pieza-ir { display: grid; grid-column: 3; grid-row: 1 / 3; }
+  /* Las de todos los dias, como los iconos del telefono. */
+  .rejilla { grid-template-columns: repeat(3, 1fr); gap: 20px 8px; }
+  .rejilla .app { align-items: center; gap: 0; padding: 4px 0; background: none; box-shadow: none; }
+  .rejilla .app-cabeza { flex-direction: column; gap: 9px; }
+  .rejilla .app .que, .rejilla .app .ver { display: none; }
+  .rejilla .icono-app { width: 66px; height: 66px; border-radius: 18px; font-size: 20px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12), 0 14px 22px -14px rgb(0 0 0 / .8); }
+  .rejilla .app .nombre { font-size: 12.5px; }
   .bio { gap: 30px; margin-top: 20px; }
   .bio-texto:not(.abierta) .bio-mas { display: none; }
   .bio-texto:not(.abierta) .leer { display: inline-flex; align-items: center; min-height: 36px; margin-top: 6px; font-size: 14px; font-weight: 700; color: var(--tinta); text-decoration: underline; text-underline-offset: 4px; }
-  .rueda { height: clamp(280px, 44vh, 360px); }
+  /* Del trayecto se ve el ano y el titulo; al tocar uno sale su detalle. */
+  .rueda { height: clamp(230px, 34vh, 290px); padding-block: 24%; }
+  .hito:not(.abierto) p { display: none; }
+  .bio-texto .btn-secondary { display: none; }                    /* la hoja de vida ya esta en Contacto */
   .cifras { margin-top: 30px; }
-  .flujo { gap: 24px 18px; margin-top: 26px; padding-top: 22px; }
+  /* Los programas, en una sola tira de lado. */
+  .flujo { display: flex; gap: 18px; margin: 26px -20px 0; padding: 22px 20px 4px; overflow-x: auto; scrollbar-width: none; }
+  .flujo::-webkit-scrollbar { display: none; }
+  .etapa, .utiles { display: contents; }
+  .etapa .n, .etapa h4 { display: none; }
+  .util { flex: none; min-width: 58px; }
+  .util .escudo { width: 54px; height: 54px; border-radius: 15px; }
+  .enlace { min-height: 104px; }
   .pie { margin-top: 36px; }
 }
 </style>
@@ -1087,14 +1102,9 @@ html { overflow-x: clip; }
           <h2 class="titulo">Por fuera y por dentro.</h2>
           <p class="bajada" id="cuenta-que"></p>
         </div>
-        <div class="cinta-mando"><span class="num" id="cinta-n"></span><button class="btn-secondary chico" id="ver-todos" aria-expanded="false" aria-controls="todos"></button></div>
+        <div class="cinta-mando"><span class="num" id="cinta-n"></span><button class="btn-secondary chico" id="ver-todos" aria-haspopup="dialog"></button></div>
       </div>
       <div class="cinta" id="cinta"></div>
-      <div class="todos" id="todos" hidden>
-        <div class="filtros" id="filtros"></div>
-        <div class="mosaico" id="mosaico"></div>
-        <p class="carril" id="carril" aria-hidden="true"><span>Deslice</span><i></i><span class="num" id="carril-n"></span></p>
-      </div>
     </section>
 
     <section id="s-software" aria-label="Software">
@@ -1104,7 +1114,7 @@ html { overflow-x: clip; }
         <p class="bajada">De ingeniería y del día a día. Construidas por mí y en uso.</p>
       </div>
       <div class="ventanas" id="ventanas"></div>
-      <p class="titulillo"><span>De todos los días</span><span>Toque una para ver su vista previa</span></p>
+      <p class="titulillo"><span>De todos los días</span><span class="solo-ancho">Toque una para ver su vista previa</span></p>
       <div class="rejilla" id="diarias"></div>
     </section>
 
@@ -1116,14 +1126,14 @@ html { overflow-x: clip; }
       <div class="bio">
         <div class="bio-texto">
           <p class="destacado">Un solo modelo digital desde el cálculo hasta la obra.</p>
-          <p>Egresado de Ingeniería Civil en la UPB y en Especialización en Vías Terrestres, trabajo donde se cruzan el análisis estructural, el entorno <strong>BIM</strong> y la visualización. Cada proyecto nace de una única fuente de verdad: del mismo modelo salen las memorias, los despieces, las cantidades de obra y los renders sin retrabajos.</p>
+          <p class="bio-mas">Egresado de Ingeniería Civil en la UPB y en Especialización en Vías Terrestres, trabajo donde se cruzan el análisis estructural, el entorno <strong>BIM</strong> y la visualización. Cada proyecto nace de una única fuente de verdad: del mismo modelo salen las memorias, los despieces, las cantidades de obra y los renders sin retrabajos.</p>
           <p class="bio-mas">Modelo y detallo estructuras de concreto en Revit bajo la <strong>NSR-10</strong>, analizo en ETABS y llevo cada lámina a revisión estructural y construcción. Tras mi paso por obra como practicante residente, contrasto siempre lo que el plano ordena con lo que exige el acero en campo.</p>
           <p class="bio-mas">Cuando una tarea técnica se repite, la automatizo: creé <strong>ATLAS</strong> para diseñar y despiezar desde ETABS, y <strong>STICK PRO</strong>, una suite de herramientas para Revit en uso real. Aporto criterio de ingeniería y software propio.</p>
           <button type="button" class="leer" id="leer">Leer más</button>
           <div><a class="btn-secondary chico" href="compartir/kevin-gil-cv.pdf" download>Descargar hoja de vida</a></div>
         </div>
         <div>
-          <p class="titulillo"><span>Trayecto</span><span>Desplace la línea</span></p>
+          <p class="titulillo"><span>Trayecto</span><span class="solo-ancho">Desplace la línea</span></p>
           <div class="rueda-marco">
             <span class="rueda-eje" aria-hidden="true"></span>
             <div class="rueda" id="rueda" tabindex="0" aria-label="Trayecto"></div>
@@ -1594,7 +1604,7 @@ window.STICK = Object.assign(window.STICK || {}, (() => {
 </script>
 <script>
 'use strict';
-const VERSION = 'v48';
+const VERSION = 'v49';
 const SITIO = 'https://stick-industries.github.io/PORTAFOLIO';
 const { nodo, trazo, A, t, fin } = STICK;
 const $ = id => document.getElementById(id);
@@ -1840,14 +1850,14 @@ const UTILES = [
    sin icono va su `sigla`. Con `capturas` va en ventana de Mac; las de `DIARIAS`
    (mas abajo) llevan `previa`, la imagen que se abre al tocarlas; el resto, en lista. */
 const APPS = [
-  { nombre:'ATLAS', icono:'assets/suite/atlas.webp', plataforma:'Escritorio · Windows', estado:'En desarrollo',
+  { nombre:'ATLAS', frase:'Del análisis en ETABS al acero en Revit.', icono:'assets/suite/atlas.webp', plataforma:'Escritorio · Windows', estado:'En desarrollo',
     que:'Diseño estructural según la NSR-10: lee el modelo analizado en ETABS, propone el acero de vigas y columnas, lo deja editar y lo entrega como despiece en DXF y como barras modeladas en Revit.',
     cifras:[['3 596', 'barras a Revit en 17 s'], ['ETABS → DXF', 'del análisis al plano'], ['NSR-10', 'C.10, C.11, C.12 y C.21']],
     capturas:[{ src:'assets/suite/capturas/atlas-v2/viga.webp',    alt:'viga, envolvente y despiece' },
               { src:'assets/suite/capturas/atlas-v2/columna.webp', alt:'columna y diagrama P-M' },
               { src:'assets/suite/capturas/atlas-v2/revit.webp',   alt:'acero 3D en Revit' }],
     partes:['Predimensionamiento', 'Cargas Título B', 'Acero desde ETABS', 'Escaleras', 'Despiece DXF', 'Memoria en Word'] },
-  { nombre:'STICK PRO', icono:'assets/suite/stickpro.webp', plataforma:'Complemento de Revit 2026', estado:'Producto',
+  { nombre:'STICK PRO', frase:'Arma y documenta estructuras en Revit.', icono:'assets/suite/stickpro.webp', plataforma:'Complemento de Revit 2026', estado:'Producto',
     que:'Complemento para Revit 2026 que modela, arma, cuantifica y documenta estructuras de concreto, con la NSR-10 citada en cada regla. Hoy es un producto por suscripción.',
     cifras:[['26', 'herramientas'], ['6', 'paneles en la cinta'], ['98', 'figuras de una cartilla, en segundos']],
     capturas:[{ src:'assets/suite/capturas/stickpro-columnas.webp', alt:'acero de columnas' },
@@ -1963,7 +1973,7 @@ const ORDEN = ['inicio', 'proyectos', 'software', 'sobre', 'contacto'];
 const pedido = decodeURIComponent(location.hash.slice(1)), proyecto = TODOS.find(p => p.slug === pedido);
 let seccion = 'inicio', porEspia = false, viajando = false, turno = 0;
 const anota = fragmento => history.replaceState(null, '', fragmento === 'inicio' ? location.pathname : '#' + fragmento);
-const techo = id => id === 'inicio' ? 0 : Math.round(($('s-' + id) || $(id)).getBoundingClientRect().top + scrollY);
+const techo = id => id === 'inicio' ? 0 : Math.round($('s-' + id).getBoundingClientRect().top + scrollY);
 /** Lleva la pagina hasta una seccion. El viaje se anima aqui, cuadro a cuadro:
     asi dura lo mismo en todos los navegadores y un gesto del usuario lo corta. */
 function irA(id, suave = true) {
@@ -2100,50 +2110,92 @@ function abreObra(p, origen) {
   });
 }
 
-/* El mosaico. El tamano de cada tarjeta sale de su puesto: una grande, dos
-   normales, una ancha, dos normales… y la rejilla densa rellena los huecos. */
-const FORMA = ['grande', '', '', 'ancha', '', ''];
-const filtro = { disc: 'todos', sub: 'todas' };
-function filtrados() {
-  if (filtro.disc === 'est') return ESTRUCTURALES;
-  if (filtro.disc === 'todos') return TODOS;
-  const arq = [...PRINCIPALES, ...SECUNDARIOS];
-  return filtro.sub === 'todas' ? arq : arq.filter(p => p.grupo === filtro.sub);
+/* =================================================================
+   EL ARCHIVO: «Ver los 12» abre un panel con todos los proyectos en collage
+   y sus etiquetas. Al filtrar, las piezas viajan a su sitio nuevo.
+   ================================================================= */
+const DISCIPLINA = p => deObra(p) ? 'Estructura' : 'Arquitectura';
+const CLASE = { vivienda:'Vivienda', corporativo:'Corporativo', carpinteria:'Carpintería' };
+const ETIQUETAS = [['Todos', () => true], ['Arquitectura', p => !deObra(p)], ['Estructura', deObra], ...Object.entries(CLASE).map(([g, n]) => [n, p => p.grupo === g])];
+/** Las proporciones de cada fila, segun el ancho de la pantalla. */
+const FILAS = {
+  4: [[1.7, .85, 1.25, 1.1], [.85, 1.5, 1.1, 1.45], [1.25, 1.7, .85, 1.1]],
+  3: [[1.2, .7, .95], [.8, 1.25, .8], [.95, .7, 1.2]],
+  2: [[1.7], [1.15, .82], [.82, 1.15]]
+};
+function repartoCollage(n) {
+  const cuantas = innerWidth >= 1024 ? 4 : innerWidth >= 768 ? 3 : 2, filas = [];
+  for (let k = 0; n > 0; k++) {
+    const molde = FILAS[cuantas][k % 3];
+    let toma = Math.min(molde.length, n);
+    if (cuantas > 2 && n - toma === 1) toma--;            // que no quede una sola colgando
+    filas.push(molde.slice(0, toma));
+    n -= toma;
+  }
+  return filas;
 }
-function tarjetaObra(p, k) {
-  const b = nodo('button', 'apple-card toca obra ' + FORMA[k % FORMA.length]), foto = nodo('span', 'obra-foto'), pie = nodo('span', 'foto-pie'), nombre = nodo('b', '', p.titulo);
-  const sizes = FORMA[k % FORMA.length] ? '(min-width: 1024px) 60vw, 100vw' : '(min-width: 1024px) 30vw, (min-width: 768px) 50vw, 84vw';
-  const sello = etiqueta(deObra(p) ? 'Estructura' : 'Arquitectura', 'obra-sello');
+function piezaCollage(p) {
+  const b = nodo('button', 'obra pieza-collage' + (p.lamina ? ' en-plano' : '')), foto = nodo('span', 'obra-foto'), pie = nodo('span', 'collage-pie'), tags = nodo('span', 'collage-tags');
+  const sizes = '(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 100vw', corto = SELECCION.find(x => x[0] === p.slug)?.[1], m = imagen(p.arch, p.portada, sizes);
   b.dataset.slug = p.slug;
-  sello.style.setProperty('--c', colorDe(p));
-  nombre.dataset.parte = 'nombre';
-  foto.append(imagen(p.arch, p.portada, sizes));
-  const cuantas = p.piezas.length + p.extra.length, ver = nodo('span', 'obra-ver');
-  ver.innerHTML = `<span>${cuantas} ${cuantas === 1 ? 'imagen' : 'imágenes'}</span><i>Ver proyecto <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i>`;
-  pie.append(nombre, nodo('small', '', [p.tipo, p.lugar].filter(Boolean).join(' · ')), ver);
-  b.append(foto, nodo('span', 'obra-n num', String(k + 1).padStart(2, '0')), sello, pie);
-  b.onclick = () => abreObra(p, b);
+  b.setAttribute('aria-label', `Ver ${p.titulo}`);
+  m.classList.add('ve');
+  foto.append(m);
+  tags.append(nodo('span', 'disc', DISCIPLINA(p)));
+  if (CLASE[p.grupo]) tags.append(nodo('span', '', CLASE[p.grupo]));
+  pie.append(nodo('b', '', corto || p.titulo), tags);
+  b.append(foto, pie);
+  b.onclick = () => abreConFoto(p, b);
 
-  /* Con el cursor encima, la tarjeta va pasando las imagenes del proyecto. */
+  /* Con el cursor encima va pasando las imagenes del proyecto. */
   let ronda = null, j = 0;
-  const pasa = () => {
-    j = (j + 1) % p.piezas.length;
-    const m = imagen(p.arch, p.piezas[j], sizes);
-    m.loading = 'eager';
-    m.onload = () => { if (ronda == null) return; foto.append(m); fin(A(m, [{ opacity: 0 }, { opacity: 1 }], t(420, STICK.SUAVE))).then(() => { while (foto.children.length > 1) foto.firstChild.remove(); }); };
-  };
-  b.onpointerenter = e => { if (e.pointerType !== 'mouse' || STICK.quieto() || p.piezas.length < 2 || ronda != null) return; ronda = setInterval(pasa, 1500); };
-  b.onpointerleave = () => { if (ronda == null) return; clearInterval(ronda); ronda = null; if (j) { j = 0; foto.replaceChildren(imagen(p.arch, p.portada, sizes)); } };
+  const pone = (n, al) => { const x = imagen(p.arch, n, sizes); x.loading = 'eager'; x.classList.add('ve'); x.onload = () => { if (al && ronda == null) return; for (const y of foto.children) y.classList.remove('ve'); foto.append(x); fin(A(x, [{ opacity: 0 }, { opacity: 1 }], t(420, STICK.SUAVE))).then(() => { while (foto.children.length > 1) foto.firstChild.remove(); }); }; };
+  b.onpointerenter = e => { if (e.pointerType === 'mouse' && !STICK.quieto() && p.piezas.length > 1 && ronda == null) ronda = setInterval(() => { j = (j + 1) % p.piezas.length; pone(p.piezas[j], true); }, 1500); };
+  b.onpointerleave = () => { if (ronda == null) return; clearInterval(ronda); ronda = null; if (j) { j = 0; pone(p.portada); } };
   return b;
 }
-/** En el celular el mosaico se pasa de lado: la barra de abajo dice por cual va. */
-function avanceCarrete() {
-  const m = $('mosaico'), n = m.children.length, tramo = m.scrollWidth - m.clientWidth;
-  const p = tramo > 4 ? m.scrollLeft / tramo : 0;
-  $('carril').querySelector('i').style.setProperty('--p', Math.max(.06, p).toFixed(3));
-  $('carril-n').textContent = n ? `${Math.min(n, Math.round(p * (n - 1)) + 1)} / ${n}` : '';
+function abreArchivo() {
+  /* Primero los de la portada, en su orden; luego el resto. */
+  const puestos = SELECCION.map(x => x[0]), orden = [...puestos.map(x => TODOS.find(p => p.slug === x)), ...TODOS.filter(p => !puestos.includes(p.slug))];
+  const piezas = new Map(orden.map(p => [p.slug, piezaCollage(p)])), collage = nodo('div', 'collage');
+  let elegida = 0, forma = '';
+  const arma = () => {
+    const lista = orden.filter(ETIQUETAS[elegida][1]), antes = new Map([...collage.querySelectorAll('.pieza-collage')].map(b => [b, b.getBoundingClientRect()]));
+    let k = 0;
+    collage.replaceChildren(...repartoCollage(lista.length).map(fila => {
+      const f = nodo('div', 'collage-fila' + (fila.length === 1 ? ' sola' : ''));
+      f.style.aspectRatio = fila.reduce((a, r) => a + r, 0);
+      f.append(...fila.map(r => { const b = piezas.get(lista[k++].slug); b.style.setProperty('--r', r); return b; }));
+      return f;
+    }));
+    if (!antes.size) return;
+    for (const b of collage.querySelectorAll('.pieza-collage')) {
+      const a = antes.get(b), r = b.getBoundingClientRect();
+      if (a) A(b, [{ transform: `translate(${a.left - r.left}px, ${a.top - r.top}px)` }, { transform: 'none' }], STICK.muelle(.46));
+      else A(b, [{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], t(360));
+    }
+  };
+  const tamano = () => { const x = innerWidth >= 1024 ? 4 : innerWidth >= 768 ? 3 : 2; if (x !== forma) { forma = x; arma(); } };
+  STICK.ficha($('ver-todos'), { etiqueta: 'Todos los proyectos', alCerrar: () => removeEventListener('resize', tamano) }, (cuerpo, f) => {
+    cuerpo.className = 'ficha-in archivo';
+    const tope = nodo('div', 'ficha-tope'), cabeza = nodo('div', 'archivo-cabeza'), tags = nodo('div', 'etiquetas-filtro');
+    tope.append(STICK.boton('volver', 'Volver', () => f.cierra()));
+    tags.setAttribute('role', 'group'); tags.setAttribute('aria-label', 'Filtrar proyectos');
+    ETIQUETAS.forEach(([n, cual], i) => {
+      const b = nodo('button', '', n);
+      b.type = 'button';
+      b.append(nodo('small', 'num', orden.filter(cual).length));
+      b.setAttribute('aria-pressed', !i);
+      b.onclick = () => { if (elegida === i) return; elegida = i; [...tags.children].forEach((x, j) => x.setAttribute('aria-pressed', j === i)); arma(); };
+      tags.append(b);
+    });
+    cabeza.append(nodo('h2', 'titulo', 'Todos los proyectos'), tags);
+    cabeza.dataset.sube = ''; collage.dataset.sube = '';
+    cuerpo.append(tope, cabeza, collage);
+    tamano();
+  });
+  addEventListener('resize', tamano);
 }
-$('mosaico').addEventListener('scroll', avanceCarrete, { passive: true });
 /* La cinta: los proyectos de SELECCION. En turno va el que marca el desplazamiento, o el que tenga el
    cursor encima; solo ese pasa sus vistas, y se detiene fuera de pantalla o con una ficha abierta. */
 const CIN = { i: -1, reloj: 0, visible: false, encima: false };
@@ -2220,7 +2272,7 @@ function abreConFoto(p, marco) {
 }
 function pintaCinta() {
   $('cinta').replaceChildren(...SELECCION.map(([slug, corto, vistas], k) => {
-    const p = TODOS.find(x => x.slug === slug), h = nodo('button', 'pieza-obra'), marco = nodo('span', 'obra marco-obra' + (p.lamina ? ' lamina' : '')), rayas = nodo('span', 'rayas'), pie = nodo('span', 'pieza-pie'), texto = nodo('span'), ir = nodo('span', 'pieza-ir');
+    const p = TODOS.find(x => x.slug === slug), h = nodo('button', 'pieza-obra'), marco = nodo('span', 'obra marco-obra' + (p.lamina ? ' en-plano' : '')), rayas = nodo('span', 'rayas'), pie = nodo('span', 'pieza-pie'), texto = nodo('span'), ir = nodo('span', 'pieza-ir');
     h.datos = { p, vistas }; h.v = 0;
     h.setAttribute('aria-label', `Ver ${p.titulo}`);
     marco.dataset.slug = p.slug;
@@ -2255,26 +2307,11 @@ $('cinta').addEventListener('scroll', () => { if (!porSeguir) { porSeguir = true
 $('cinta').onpointerleave = () => { CIN.encima = false; };
 new IntersectionObserver(es => { CIN.visible = es[es.length - 1].isIntersecting; programa(); }, { threshold: .3 }).observe($('cinta'));
 document.addEventListener('visibilitychange', programa);
-function pintaMosaico(anima) {
-  $('mosaico').replaceChildren(...filtrados().map(tarjetaObra));
-  $('mosaico').scrollLeft = 0;
-  avanceCarrete();
-  if (anima) A($('mosaico'), [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], t(280));   // entra entero, de una pieza
-}
-const sub = STICK.chips([['todas', 'Toda la arquitectura'], ['vivienda', 'Vivienda'], ['corporativo', 'Corporativa'], ['carpinteria', 'Carpintería']], 'todas', v => { filtro.sub = v; pintaMosaico(true); });
-sub.classList.add('fuera');
-$('filtros').append(STICK.segmento({
-  opciones: [{ id:'todos', etiqueta:'Todos' }, { id:'arq', etiqueta:'Arquitectura' }, { id:'est', etiqueta:'Estructuras' }],
-  valor: 'todos', etiqueta: 'Disciplina',
-  alCambiar: v => { filtro.disc = v; filtro.sub = 'todas'; sub.pone('todas'); sub.classList.toggle('fuera', v !== 'arq'); pintaMosaico(true); }
-}), sub);
 pintaCinta();
 new ResizeObserver(mideCinta).observe(document.documentElement);
 $('cuenta-que').textContent = `${TODOS.length} proyectos · ${TODOS.reduce((n, p) => n + p.piezas.length + p.extra.length, 0)} imágenes`;
-/* El resto del archivo se pinta solo si lo piden. */
-const verTodos = $('ver-todos'), rotulaTodos = () => { verTodos.textContent = $('todos').hidden ? `Ver los ${TODOS.length}` : 'Ocultar'; verTodos.setAttribute('aria-expanded', !$('todos').hidden); };
-verTodos.onclick = () => { $('todos').hidden = !$('todos').hidden; rotulaTodos(); if ($('todos').hidden) $('mosaico').replaceChildren(); else pintaMosaico(true); irA($('todos').hidden ? 'proyectos' : 'todos'); };
-rotulaTodos();
+$('ver-todos').textContent = `Ver los ${TODOS.length}`;
+$('ver-todos').onclick = abreArchivo;
 
 /* =================================================================
    SOFTWARE
@@ -2328,9 +2365,12 @@ function tarjetaMac(a, k) {
   const art = nodo('article', 'mac' + (k % 2 ? ' inv' : '')), texto = nodo('div'), marca = nodo('div', 'mac-marca'), cifras = nodo('div', 'mac-cifras');
   marca.append(iconoApp(a), nodo('span', '', `${a.plataforma} · ${a.estado}`));
   for (const [n, q] of a.cifras) { const c = nodo('div'); c.append(nodo('b', 'num', n), nodo('small', '', q)); cifras.append(c); }
-  texto.append(marca, nodo('h3', '', a.nombre), nodo('p', 'que', a.que), cifras, nodo('p', 'mac-partes', a.partes.join(' · ')));
+  const ir = nodo('button', 'pieza-ir');
+  ir.type = 'button'; ir.innerHTML = FLECHA; ir.setAttribute('aria-label', `Ver ${a.nombre}`);
+  texto.append(marca, nodo('h3', '', a.nombre), nodo('p', 'frase', a.frase), ir, nodo('p', 'que', a.que), cifras, nodo('p', 'mac-partes', a.partes.join(' · ')));
   if (a.url) texto.append(enlaceApp(a));
   art.append(texto, vitrinaMac(a, a.capturas, true));
+  art.onclick = () => { if (innerWidth < 768) abreApp(a, art); };      // en el celular la pieza es corta: lo demas esta en su ficha
   return art;
 }
 /** La ficha de una app de todos los dias: que hace y su vista previa. */
@@ -2344,7 +2384,7 @@ function abreApp(a, origen) {
     cabeza.append(iconoApp(a, 'grande'), titulo);
     partes.append(...a.partes.map(x => etiqueta(x)));
     cuerpo.append(tope, cabeza, nodo('p', 'ficha-meta', `${a.plataforma} · ${a.estado}`), texto, partes);
-    if (a.previa) { const v = vitrinaMac(a, a.previa, false); v.classList.add('previa'); cuerpo.append(v); sube.push(v); }
+    if (a.previa || a.capturas) { const v = vitrinaMac(a, a.previa || a.capturas, false); v.classList.add('previa'); cuerpo.append(v); sube.push(v); }
     if (a.url) { const e = enlaceApp(a); cuerpo.append(e); sube.push(e); }
     for (const x of sube) x.dataset.sube = '';
   });
@@ -2376,13 +2416,24 @@ $('titular').append(...[...'PORTAFOLIO'].map((c, i) => {
    SOBRE MI: la rueda del trayecto, las cifras y las herramientas por etapa.
    ================================================================= */
 const rueda = $('rueda');
+/** Lleva un hito al centro de la rueda, animado aqui (el desplazamiento suave del navegador no corre en esta pagina). */
+function centra(h) {
+  const de = rueda.scrollTop, a = h.offsetTop + h.offsetHeight / 2 - rueda.clientHeight / 2, t0 = performance.now();
+  rueda.style.scrollSnapType = 'none';
+  const paso = ahora => {
+    const p = STICK.quieto() ? 1 : Math.min(1, Math.max(0, ahora - t0) / 420);
+    rueda.scrollTop = de + (a - de) * (1 - Math.pow(1 - p, 3));
+    if (p < 1) requestAnimationFrame(paso); else { rueda.style.scrollSnapType = ''; pideGiro(); }
+  };
+  requestAnimationFrame(paso);
+}
 rueda.append(...HITOS.map(h => {
   const f = nodo('div', 'hito'), e = nodo('div', 'escudo'), c = nodo('div'), m = nodo('img'), titulo = nodo('h4', '', h.titulo);
   m.src = h.escudo; m.alt = ''; m.loading = 'lazy';
   e.append(m);
   if (h.estado) titulo.append(etiqueta(h.estado));
   c.append(nodo('div', 'anio num', h.anio), titulo);
-  if (h.detalle) c.append(nodo('p', '', h.detalle));
+  if (h.detalle) { c.append(nodo('p', '', h.detalle)); f.onclick = () => { for (const x of rueda.children) x.classList.toggle('abierto', x === f && !f.classList.contains('abierto')); sitios = null; centra(f); }; }
   f.append(e, c);
   return f;
 }));
@@ -2638,7 +2689,7 @@ STICK.flecha(document.querySelector('.pie .flecha'));
 /* Lo que entra al llegar a la vista. */
 if (!STICK.quieto()) {
   const mira = new IntersectionObserver(lista => { for (const e of lista) if (e.isIntersecting) { e.target.classList.add('visto'); mira.unobserve(e.target); } }, { rootMargin: '0px 0px -8% 0px' });
-  for (const x of document.querySelectorAll('main .total, .filtros, .mosaico, .cinta, .mac, main .titulillo, .rejilla, .bio > *, .cifras, .flujo, .enlaces, .cv')) { x.classList.add('asoma'); mira.observe(x); }
+  for (const x of document.querySelectorAll('main .total, .cinta, .mac, main .titulillo, .rejilla, .bio > *, .cifras, .flujo, .enlaces, .cv')) { x.classList.add('asoma'); mira.observe(x); }
 }
 /* Si la direccion cambia con la pagina abierta (un enlace pegado, atras y adelante), se obedece. */
 addEventListener('hashchange', () => {
