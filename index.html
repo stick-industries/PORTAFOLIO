@@ -760,26 +760,42 @@ html { overflow-x: clip; }
 .obra-foto { position: absolute; inset: 0; }
 .obra-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .obra::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .09); pointer-events: none; transition: box-shadow .3s var(--suave); }
-/* El archivo: un panel aparte con todos los proyectos en collage. Cada fila reparte su ancho segun la
-   proporcion de sus piezas (--r), asi nunca queda un hueco; el rotulo y las etiquetas van sobre la foto. */
+/* ── El viaje: como se abre y se cierra todo ────────────────────────────
+   Solo se mueven `transform` y `opacity`, que el telefono anima sin repintar. La escena es lo que viaja;
+   dentro va el panel que se desplaza. */
+.escena { position: fixed; inset: 0; overflow: hidden; will-change: transform, opacity; }
+.escena > .ficha { position: absolute; }
+.vuelo { position: fixed; z-index: 1; overflow: hidden; pointer-events: none; transform-origin: 0 0; will-change: transform; background: #101111; }
+.vuelo img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; will-change: transform; }
+/* El color de cada disciplina. */
+.tono-arq { --c-tono: #dcc3a1; --fondo: #2b2620; --v-fondo: #3a342c; }
+.tono-est { --c-tono: #6cb8ff; --fondo: #16222f; --v-fondo: #213142; }
+html.light .tono-arq { --c-tono: #8a6535; --fondo: #efe4d3; --v-fondo: #faf4ea; }
+html.light .tono-est { --c-tono: #1565b0; --fondo: #dbe8f5; --v-fondo: #f1f7fd; }
+html:not(.light) .tono-arq .apple-card { background: rgb(58 52 44 / .88); }
+html:not(.light) .tono-est .apple-card { background: rgb(33 49 66 / .88); }
+.ambiente:is(.tono-arq, .tono-est) { transition: background-color .5s var(--suave); }
+/* El archivo: un panel aparte. Arriba se elige arquitectura o estructura y todo toma su color. Cada fila del
+   collage reparte su ancho segun la proporcion de sus piezas (--r), asi nunca queda un hueco. */
 .archivo { max-width: 1480px; }
-.archivo-cabeza { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 28px; margin-bottom: 22px; }
-.archivo .etiquetas-filtro { display: flex; flex-wrap: wrap; gap: 8px; }
+.archivo-cabeza { margin-bottom: 20px; }
+.disciplinas { display: flex; gap: clamp(16px, 2.4vw, 34px); }
+.disciplinas button { padding: 0; font-size: clamp(29px, 5vw, 62px); font-weight: 700; line-height: 1.1; letter-spacing: -.045em; color: var(--tinta); opacity: .3; transition: opacity .35s var(--suave), color .35s var(--suave); }
+.disciplinas button[aria-pressed='true'] { opacity: 1; color: var(--c-tono); }
+.etiquetas-filtro { display: flex; align-items: center; gap: 8px; min-height: 38px; margin-top: 16px; font-size: 13.5px; color: var(--tinta-2); }
 .etiquetas-filtro button { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 15px; border-radius: 99px; background: rgb(var(--T) / .08); color: var(--tinta-2); font-size: 13px; white-space: nowrap; transition: background .3s var(--suave), color .3s var(--suave); }
 .etiquetas-filtro button small { font-size: 11.5px; opacity: .6; }
-.etiquetas-filtro button[aria-pressed='true'] { background: var(--tinta); color: var(--inv); font-weight: 700; }
+.etiquetas-filtro button[aria-pressed='true'] { background: var(--c-tono); color: var(--fondo); font-weight: 700; }
 .collage { display: grid; gap: 10px; }
 .collage-fila { display: flex; gap: 10px; max-height: 62vh; }
 .pieza-collage { position: relative; flex: var(--r) 1 0; min-width: 0; border-radius: 20px; background: #101111; color: #ffffff; cursor: pointer; }
-.pieza-collage.en-plano .obra-foto { background: #09090b; }
-.pieza-collage.en-plano .obra-foto img { object-fit: contain; }
 .pieza-collage .obra-foto { overflow: hidden; border-radius: inherit; }
 .pieza-collage .obra-foto img { transition: scale .9s var(--salida); }
 .collage-pie { position: absolute; left: 0; right: 0; bottom: 0; padding: 60px 16px 15px; border-radius: 0 0 20px 20px; background: linear-gradient(transparent, rgb(10 11 11 / .82)); }
 .collage-pie b { display: block; font-size: 16px; line-height: 1.2; letter-spacing: -.02em; }
 .collage-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
-.collage-tags span { padding: 4px 9px; border-radius: 99px; background: rgb(255 255 255 / .17); font-size: 11px; font-weight: 700; line-height: 1.2; }
-.collage-tags .disc { background: #ffffff; color: #1e1f1f; }
+.collage-tags span { padding: 4px 9px; border-radius: 99px; background: #dcc3a1; color: #2b2620; font-size: 11px; font-weight: 700; line-height: 1.2; }
+.tono-est .collage-tags span { background: #6cb8ff; color: #0d1a27; }
 @media (hover: hover) and (pointer: fine) {
   .pieza-collage:hover .obra-foto img { scale: 1.05; }
   .pieza-collage:hover::after { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .4); }
@@ -788,8 +804,8 @@ html { overflow-x: clip; }
   .archivo { padding-inline: 12px; }
   .archivo > .ficha-tope, .archivo-cabeza { padding-inline: 8px; }
   .ficha-in.archivo .ficha-tope { margin-bottom: 16px; }
-  .archivo-cabeza { gap: 14px; margin-bottom: 14px; }
-  .archivo .etiquetas-filtro { flex-wrap: nowrap; margin-inline: -20px; padding-inline: 20px; overflow-x: auto; width: 100vw; scrollbar-width: none; }
+  .archivo-cabeza { margin-bottom: 14px; }
+  .etiquetas-filtro { margin: 14px -20px 0; padding-inline: 20px; overflow-x: auto; scrollbar-width: none; }
   .etiquetas-filtro::-webkit-scrollbar { display: none; }
   .collage, .collage-fila { gap: 7px; }
   .pieza-collage { border-radius: 16px; }
@@ -797,7 +813,6 @@ html { overflow-x: clip; }
   .collage-pie b { font-size: 14px; }
   .collage-tags { margin-top: 6px; }
   .collage-tags span { padding: 3px 8px; font-size: 10.5px; }
-  .collage-fila:not(.sola) .disc:not(:only-child) { display: none; }   /* en la pieza angosta cabe una: la mas precisa */
 }
 
 /* La cinta: los proyectos escogidos, uno junto a otro y de lado. El que esta en turno va mostrando sus
@@ -811,7 +826,7 @@ html { overflow-x: clip; }
 .pieza-obra .obra-foto { overflow: hidden; border-radius: inherit; }
 .pieza-obra .obra-foto img, .pieza-obra:hover .obra-foto img { scale: 1; opacity: 0; transition: opacity .9s var(--suave); }
 /* La foto es mas ancha que su marco y se corre un poco al deslizar (--d: que tan lejos del centro va la pieza). */
-.marco-obra:not(.en-plano) .obra-foto img { left: -8%; width: 116%; max-width: none; translate: calc(var(--d, 0) * 6.5%) 0; }
+.marco-obra .obra-foto img { left: -8%; width: 116%; max-width: none; translate: calc(var(--d, 0) * 6.5%) 0; }
 .donde { position: absolute; z-index: 2; left: 16px; bottom: 16px; padding: 8px 13px; border-radius: 99px; background: rgb(18 19 19 / .58); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: #ffffff; font-size: 12.5px; font-weight: 700; line-height: 1.2; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
 /* La luz del render en turno se riega por detras de la cinta. */
 #s-proyectos { position: relative; }
@@ -826,8 +841,6 @@ html { overflow-x: clip; }
 }
 .pieza-obra .obra-foto img.ve { opacity: 1; }
 .pieza-obra.turno .obra-foto img.ve { animation: acerca 6s ease-out forwards; }
-.marco-obra.en-plano .obra-foto { background: #09090b; }
-.marco-obra.en-plano .obra-foto img { object-fit: contain; }
 .rayas { position: absolute; z-index: 2; top: 16px; left: 20px; right: 20px; display: flex; gap: 5px; opacity: 0; transition: opacity .35s var(--suave); }
 .turno .rayas { opacity: 1; }
 .rayas i { position: relative; flex: 1; height: 3px; overflow: hidden; border-radius: 99px; background: rgb(255 255 255 / .38); box-shadow: 0 0 6px rgb(0 0 0 / .25); }
@@ -978,7 +991,6 @@ html { overflow-x: clip; }
 .ficha-app { display: flex; align-items: center; gap: 16px; }
 .heroe { display: block; width: 100%; aspect-ratio: 16 / 9; margin-top: 22px; overflow: hidden; padding: 0; cursor: zoom-in; }
 .heroe img, .foto img { width: 100%; height: 100%; object-fit: cover; }
-.heroe.lamina img { object-fit: contain; background: #09090b; }
 .datos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 12px; }
 @media (min-width: 768px) { .datos { grid-template-columns: repeat(4, 1fr); } }
 .dato { padding: 14px 16px; }
@@ -990,6 +1002,10 @@ html { overflow-x: clip; }
 @media (min-width: 1280px) { .galeria { grid-template-columns: repeat(4, 1fr); } }
 .foto { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 14px; background: var(--v-fondo-2); cursor: zoom-in; }
 .foto img { transition: scale .7s var(--salida); }
+@media (max-width: 767px) { .foto:last-child:nth-child(odd) { grid-column: 1 / -1; aspect-ratio: 16 / 10; } }   /* la que queda sola llena su fila */
+/* Los planos van enteros, sobre negro. */
+.foto.plano { background: #09090b; }
+.foto.plano img { object-fit: contain; }
 /* La vista previa de una app: su ventana, a lo ancho. */
 .previa { max-width: 960px; margin-top: 26px; }
 .previa .mac-tabs { margin-top: 14px; }
@@ -1020,6 +1036,10 @@ html { overflow-x: clip; }
   .mac { flex: none; display: flex; flex-direction: column; align-items: stretch; gap: 16px; width: 82vw; scroll-snap-align: start; cursor: pointer; }
   .mac .mac-media { order: -1; }
   .mac .mac-tabs, .mac .que, .mac .mac-cifras, .mac .mac-partes, .mac .btn-primary, .mac .mac-marca > span:last-child { display: none; }
+  .mac .ventana, .rejilla .icono-app { transition: scale .25s var(--salida); }
+  .mac:active .ventana { scale: .975; }
+  .rejilla .app:active .icono-app { scale: .9; }
+  .rejilla .app:active { transform: none; }
   .mac .ventana { box-shadow: 0 0 0 1px rgb(var(--T) / .14), 0 22px 34px -22px rgb(0 0 0 / .7); }
   .mac > div:first-child { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 13px; }
   .mac .mac-marca { grid-row: 1 / 3; }
@@ -1604,7 +1624,7 @@ window.STICK = Object.assign(window.STICK || {}, (() => {
 </script>
 <script>
 'use strict';
-const VERSION = 'v49';
+const VERSION = 'v50';
 const SITIO = 'https://stick-industries.github.io/PORTAFOLIO';
 const { nodo, trazo, A, t, fin } = STICK;
 const $ = id => document.getElementById(id);
@@ -1730,7 +1750,8 @@ const ESTRUCTURALES = [
   { slug:'gambita', arch:'gambita', titulo:'Gambita', tipo:'Estructura de concreto · 3 niveles',
     grupo:'estructural', lugar:'Gámbita, Santander', anio:'2026', estado:'Emitido · REV-11',
     coord:[5.946,-73.344],
-    portada:1, piezas:[1,2,3,4,5,6,7,8,9], extra:[], lamina:true,
+    portada:11, piezas:[11,12,13,14,15,16], extra:[5,6,7,8],
+    tomas:['Estructura', 'Acero de refuerzo', 'Entrepiso PlacaFácil', 'Nudo viga-columna', 'Pórticos', 'Vista aérea'],
     alcance:['Modelo estructural en Revit', 'Pórticos de concreto + PlacaFácil', 'Cimentación con zapatas',
              'Despiece de vigas y columnas', 'Escaleras diseñadas con ATLAS', 'Láminas E01–E11 · 11 revisiones'],
     texto:'Vivienda de tres niveles y cubierta en pórticos de concreto con entrepiso PlacaFácil. Modelé la estructura en Revit y emití el juego completo de planos —cimentación, plantas, despieces, escaleras y mampostería no estructural— a lo largo de once revisiones con el ingeniero estructural.' },
@@ -1738,7 +1759,8 @@ const ESTRUCTURALES = [
   { slug:'lote-132', arch:'lote132', titulo:'Lote 132 · Loma Reserva', tipo:'Predimensionamiento · 3 niveles',
     grupo:'estructural', lugar:'Santander', anio:'2026', estado:'Emitido · REV-4',
     coord:[7.07,-73.10],
-    portada:1, piezas:[1,2,3,4,5,6,7,8], extra:[], lamina:true,
+    portada:11, piezas:[11,12,13,14,15,16], extra:[1,5,7],
+    tomas:['Estructura', 'Voladizos y piscina', 'Fachada', 'Losa nervada', 'Pórticos', 'Vista aérea'],
     alcance:['Predimensionamiento NSR-10', 'Títulos B y C', 'Modelo en Revit y ETABS',
              'Acero propuesto con ATLAS', 'Planos 1:50 · REV-0 a REV-4'],
     texto:'Vivienda de tres niveles con sótano y cubierta. Predimensioné columnas, vigas, viguetas y riostras bajo los Títulos B y C de la NSR-10, armé el modelo para ETABS y usé ese análisis para que ATLAS propusiera el acero de vigas y columnas.' }
@@ -1753,18 +1775,10 @@ const SELECCION = [
   ['coincafex', 'Coincafex', [[3, 'Fachada'], [5, 'Recepción'], [10, 'Sala de juntas'], [6, 'Oficinas']]],
   ['cazadores', 'Cazadores', [[9, 'Fachada'], [5, 'Sala'], [6, 'Comedor'], [8, 'Piscina']]],
   ['punta', 'Punta Ruitoque', [[7, 'Fachada'], [18, 'Alcoba'], [2, 'Teatro'], [21, 'Zona social']]],
-  ['gambita', 'Gambita', [[1, 'Estructura'], [2, 'Modelo en alambre'], [3, 'Entrepiso']]],
+  ['gambita', 'Gambita', [[11, 'Estructura'], [12, 'Acero de refuerzo'], [13, 'Entrepiso']]],
   ['cantabria-1', 'Cantabria 1', [[7, 'Fachada'], [14, 'Sala'], [3, 'Cocina'], [4, 'Escalera']]],
   ['casa-campo', 'Casa Campo', [[1, 'Fachada'], [2, 'Terraza'], [3, 'Jardín']]],
   ['mediterranea', 'Cocina Mediterráneo', [[3, 'Barra'], [1, 'Cocina'], [2, 'Zona de cocción']]]
-];
-
-const GRUPOS = [
-  { clave:'todos',       nombre:'Todos' },
-  { clave:'estructural', nombre:'Estructural' },
-  { clave:'vivienda',    nombre:'Vivienda' },
-  { clave:'corporativo', nombre:'Sede corporativa' },
-  { clave:'carpinteria', nombre:'Carpintería' }
 ];
 
 /* Formacion y trayectoria, en orden cronologico */
@@ -1938,7 +1952,7 @@ const ruta2x = (a, i) => `assets/renders/${clave(a,i)}@2x.webp`;
    ruitoque-01 —la portada de Punta Ruitoque— eran 424 KB en vez de 347.
    A mano esto se desincroniza el dia que entre un render; por eso lo
    escribe el script y no la mano. */
-const TALLAS = {"cantabria-1-01":[900,1600,2560],"cantabria-1-02":[900,1600,2560],"cantabria-1-03":[900,1600,2560],"cantabria-1-04":[900,1600,2560],"cantabria-1-05":[900,1600,2560],"cantabria-1-06":[900,1600,2560],"cantabria-1-07":[900,1600,2560],"cantabria-1-08":[900,1600,2560],"cantabria-1-09":[900,1600,2560],"cantabria-1-10":[900,1600,2560],"cantabria-1-11":[900,1600,2560],"cantabria-1-12":[900,1600,2560],"cantabria-1-13":[900,1600,2560],"cantabria-1-14":[900,1600,2560],"cantabria-1-15":[900,1600,2560],"cantabria-23-01":[900,1600,2560],"cantabria-23-02":[900,1600,2560],"cantabria-23-03":[900,1600,2560],"cantabria-23-04":[900,1600,2560],"cantabria-23-05":[900,1600,2560],"cantabria-23-06":[900,1600,2560],"cantabria-23-07":[900,1280,0],"cantabria-23-08":[900,1376,0],"cantabria-23-09":[900,1600,2560],"cantabria-23-10":[900,1600,2560],"cantabria-23-11":[900,1600,2560],"cantabria-23-12":[900,1600,2560],"cantabria-23-13":[900,1600,2560],"casa-will-01":[900,1600,2560],"casa-will-02":[900,1600,2560],"casa-will-03":[900,1600,2560],"cazadores-01":[900,1600,2560],"cazadores-02":[900,1600,2560],"cazadores-03":[900,1600,2560],"cazadores-04":[900,1600,2560],"cazadores-05":[900,1600,2560],"cazadores-06":[900,1600,2560],"cazadores-07":[900,1600,2560],"cazadores-08":[900,1600,2560],"cazadores-09":[900,1600,2560],"cazadores-10":[900,1600,2253],"cazadores-11":[900,1600,2560],"cazadores-12":[900,1600,2560],"cazadores-13":[900,1600,2560],"cazadores-14":[900,1600,2560],"coincafex-01":[900,1600,1672],"coincafex-02":[900,1600,1677],"coincafex-03":[900,1600,1672],"coincafex-04":[900,1600,1672],"coincafex-05":[900,1600,1672],"coincafex-06":[900,1600,1677],"coincafex-09":[900,1600,1920],"coincafex-10":[900,1600,1677],"gambita-01":[900,1600,2560],"gambita-02":[900,1600,2560],"gambita-03":[900,1600,2560],"gambita-04":[900,1600,2560],"gambita-05":[900,1600,2560],"gambita-06":[900,1600,2560],"gambita-07":[900,1600,2560],"gambita-08":[900,1600,2560],"gambita-09":[900,1600,2560],"lebrija-01":[900,1600,1679],"lebrija-02":[900,1600,2560],"lebrija-03":[900,1392,0],"lebrija-04":[900,1600,2560],"lebrija-05":[900,1152,0],"lebrija-06":[900,1600,2560],"lebrija-07":[900,1600,2560],"lebrija-08":[900,1600,2560],"lebrija-09":[900,1600,2560],"lebrija-10":[900,1600,2560],"lebrija-11":[900,1600,2560],"lebrija-12":[900,1600,2560],"lebrija-13":[900,1266,0],"lebrija-14":[900,1439,0],"lebrija-15":[900,1439,0],"lebrija-16":[900,1510,0],"lebrija-17":[900,1600,2560],"lote132-01":[900,1600,2560],"lote132-02":[900,1600,2560],"lote132-03":[900,1600,2560],"lote132-04":[900,1600,2560],"lote132-05":[900,1600,2560],"lote132-06":[900,1600,2560],"lote132-07":[900,1600,2560],"lote132-08":[900,1600,2560],"mediterranea-01":[900,1600,1638],"mediterranea-02":[900,1430,0],"mediterranea-03":[900,1386,0],"punta-01":[900,1600,2560],"punta-02":[900,1600,2560],"punta-03":[900,1600,2560],"punta-04":[900,1600,2560],"punta-05":[900,1344,0],"punta-06":[900,1600,2560],"punta-07":[900,1600,2560],"punta-08":[900,1600,2560],"punta-09":[900,1600,2560],"punta-10":[900,1600,2560],"punta-11":[900,1600,2560],"punta-12":[900,1600,2560],"punta-13":[900,1600,2560],"punta-14":[900,1600,2560],"punta-15":[900,1600,2560],"punta-16":[900,1600,2560],"punta-17":[900,1600,2560],"punta-18":[900,1600,2560],"punta-19":[900,1600,2560],"punta-20":[900,1600,2560],"punta-21":[900,1600,2560],"punta-22":[900,1600,2560],"ruitoque-01":[900,1536,0],"ruitoque-02":[900,1536,0]};
+const TALLAS = {"cantabria-1-01":[900,1600,2560],"cantabria-1-02":[900,1600,2560],"cantabria-1-03":[900,1600,2560],"cantabria-1-04":[900,1600,2560],"cantabria-1-05":[900,1600,2560],"cantabria-1-06":[900,1600,2560],"cantabria-1-07":[900,1600,2560],"cantabria-1-08":[900,1600,2560],"cantabria-1-09":[900,1600,2560],"cantabria-1-10":[900,1600,2560],"cantabria-1-11":[900,1600,2560],"cantabria-1-12":[900,1600,2560],"cantabria-1-13":[900,1600,2560],"cantabria-1-14":[900,1600,2560],"cantabria-1-15":[900,1600,2560],"cantabria-23-01":[900,1600,2560],"cantabria-23-02":[900,1600,2560],"cantabria-23-03":[900,1600,2560],"cantabria-23-04":[900,1600,2560],"cantabria-23-05":[900,1600,2560],"cantabria-23-06":[900,1600,2560],"cantabria-23-07":[900,1280,0],"cantabria-23-08":[900,1376,0],"cantabria-23-09":[900,1600,2560],"cantabria-23-10":[900,1600,2560],"cantabria-23-11":[900,1600,2560],"cantabria-23-12":[900,1600,2560],"cantabria-23-13":[900,1600,2560],"casa-will-01":[900,1600,2560],"casa-will-02":[900,1600,2560],"casa-will-03":[900,1600,2560],"cazadores-01":[900,1600,2560],"cazadores-02":[900,1600,2560],"cazadores-03":[900,1600,2560],"cazadores-04":[900,1600,2560],"cazadores-05":[900,1600,2560],"cazadores-06":[900,1600,2560],"cazadores-07":[900,1600,2560],"cazadores-08":[900,1600,2560],"cazadores-09":[900,1600,2560],"cazadores-10":[900,1600,2253],"cazadores-11":[900,1600,2560],"cazadores-12":[900,1600,2560],"cazadores-13":[900,1600,2560],"cazadores-14":[900,1600,2560],"coincafex-01":[900,1600,1672],"coincafex-02":[900,1600,1677],"coincafex-03":[900,1600,1672],"coincafex-04":[900,1600,1672],"coincafex-05":[900,1600,1672],"coincafex-06":[900,1600,1677],"coincafex-09":[900,1600,1920],"coincafex-10":[900,1600,1677],"gambita-01":[900,1600,2560],"gambita-02":[900,1600,2560],"gambita-03":[900,1600,2560],"gambita-04":[900,1600,2560],"gambita-05":[900,1600,2560],"gambita-06":[900,1600,2560],"gambita-07":[900,1600,2560],"gambita-08":[900,1600,2560],"gambita-09":[900,1600,2560],"gambita-11":[900,1600,2560],"gambita-12":[900,1600,2560],"gambita-13":[900,1600,2560],"gambita-14":[900,1600,2560],"gambita-15":[900,1600,2560],"gambita-16":[900,1600,2560],"lebrija-01":[900,1600,1679],"lebrija-02":[900,1600,2560],"lebrija-03":[900,1392,0],"lebrija-04":[900,1600,2560],"lebrija-05":[900,1152,0],"lebrija-06":[900,1600,2560],"lebrija-07":[900,1600,2560],"lebrija-08":[900,1600,2560],"lebrija-09":[900,1600,2560],"lebrija-10":[900,1600,2560],"lebrija-11":[900,1600,2560],"lebrija-12":[900,1600,2560],"lebrija-13":[900,1266,0],"lebrija-14":[900,1439,0],"lebrija-15":[900,1439,0],"lebrija-16":[900,1510,0],"lebrija-17":[900,1600,2560],"lote132-01":[900,1600,2560],"lote132-02":[900,1600,2560],"lote132-03":[900,1600,2560],"lote132-04":[900,1600,2560],"lote132-05":[900,1600,2560],"lote132-06":[900,1600,2560],"lote132-07":[900,1600,2560],"lote132-08":[900,1600,2560],"lote132-11":[900,1600,2560],"lote132-12":[900,1600,2560],"lote132-13":[900,1600,2560],"lote132-14":[900,1600,2560],"lote132-15":[900,1600,2560],"lote132-16":[900,1600,2560],"mediterranea-01":[900,1600,1638],"mediterranea-02":[900,1430,0],"mediterranea-03":[900,1386,0],"punta-01":[900,1600,2560],"punta-02":[900,1600,2560],"punta-03":[900,1600,2560],"punta-04":[900,1600,2560],"punta-05":[900,1344,0],"punta-06":[900,1600,2560],"punta-07":[900,1600,2560],"punta-08":[900,1600,2560],"punta-09":[900,1600,2560],"punta-10":[900,1600,2560],"punta-11":[900,1600,2560],"punta-12":[900,1600,2560],"punta-13":[900,1600,2560],"punta-14":[900,1600,2560],"punta-15":[900,1600,2560],"punta-16":[900,1600,2560],"punta-17":[900,1600,2560],"punta-18":[900,1600,2560],"punta-19":[900,1600,2560],"punta-20":[900,1600,2560],"punta-21":[900,1600,2560],"punta-22":[900,1600,2560],"ruitoque-01":[900,1536,0],"ruitoque-02":[900,1536,0]};
 const SUFIJO = ['@sm', '', '@2x'];
 const juego  = (a, i) => {
   const k = clave(a, i), anchos = TALLAS[k];
@@ -1960,7 +1974,8 @@ function imagen(a, i, sizes, alt = '') {
   return m;
 }
 const deObra = p => p.grupo === 'estructural';
-const colorDe = p => deObra(p) ? 'var(--sky)' : 'var(--orange)';
+/* Cada disciplina tiene su color y tine todo lo que se abre de ella: beige la arquitectura, azul la estructura. */
+const TONO = p => deObra(p) ? 'tono-est' : 'tono-arq';
 const etiqueta = (texto, clase = 'neutra') => nodo('span', 'etiqueta ' + clase, texto);
 const titulillo = texto => { const p = nodo('p', 'titulillo'); p.append(nodo('span', '', texto)); return p; };
 
@@ -2055,19 +2070,126 @@ function visor(p, lista, i) {
   pone(i);
   const yo = STICK.capa(raiz, panel, {
     alCerrar: () => removeEventListener('keydown', tecla),
-    abre() { A(raiz, [{ opacity: 0 }, { opacity: 1 }], t(200, STICK.SUAVE)); },
-    async cierra() { await fin(A(raiz, [{ opacity: 1 }, { opacity: 0 }], t(160, STICK.SUAVE), { fill: 'both' })); }
+    abre() { A(raiz, [{ opacity: 0 }, { opacity: 1 }], t(220, STICK.SUAVE)); A(foto, [{ transform: 'scale(.93)' }, { transform: 'none' }], STICK.muelle(.42)); },
+    async cierra() { A(foto, [{ transform: 'none' }, { transform: 'scale(.93)' }], t(220, STICK.SUAVE), { fill: 'both' }); await fin(A(raiz, [{ opacity: 1 }, { opacity: 0 }], t(220, STICK.SUAVE), { fill: 'both' })); }
   });
+}
+
+/* =================================================================
+   EL VIAJE: abrir y cerrar.
+   Tres maneras, y las tres mueven solo `transform` y `opacity`:
+     con foto    la imagen tocada vuela hasta su sitio en la ficha y vuelve a su tarjeta;
+     con icono   la ficha crece desde el icono (o la ventana) y se recoge en el, como las apps del telefono;
+     sin origen  entra subiendo un poco.
+   ================================================================= */
+const ENTRA = STICK.muelle(.5), SALE = STICK.muelle(.42);
+const aLaVista = o => { const r = o?.isConnected && o.getBoundingClientRect(); return r && r.width && r.bottom > 40 && r.top < innerHeight - 40 && r.right > 0 && r.left < innerWidth ? r : null; };
+const mixto = (a, b, k) => a + (b - a) * k;
+/** Donde queda dibujada una imagen que llena una caja (como object-fit: cover). */
+const llenado = (r, m) => { const k = Math.max(r.width / m.naturalWidth, r.height / m.naturalHeight), w = m.naturalWidth * k, h = m.naturalHeight * k; return { left: r.left + (r.width - w) / 2, top: r.top + (r.height - h) / 2, width: w, height: h }; };
+/** Lleva una copia de la foto de un marco a otro. La caja y la imagen se escalan por separado, asi la foto nunca se deforma. */
+function vuela(raiz, foto, de, a, m) {
+  const caja = nodo('div', 'vuelo'), x = nodo('img'), R0 = de.marco.getBoundingClientRect(), R1 = a.marco.getBoundingClientRect(), D0 = llenado(de.foto.getBoundingClientRect(), foto), D1 = llenado(a.foto.getBoundingClientRect(), foto);
+  const r0 = parseFloat(getComputedStyle(de.marco).borderTopLeftRadius) || 0, r1 = parseFloat(getComputedStyle(a.marco).borderTopLeftRadius) || 0, n = 36, K = [], I = [], B = [];
+  for (let i = 0; i <= n; i++) {
+    const k = i === n ? 1 : m.f(m.fin * i / n), l = mixto(R0.left, R1.left, k), tt = mixto(R0.top, R1.top, k), sx = mixto(R0.width, R1.width, k) / R1.width, sy = mixto(R0.height, R1.height, k) / R1.height, r = mixto(r0, r1, k);
+    K.push({ transform: `translate(${l - R1.left}px, ${tt - R1.top}px) scale(${sx}, ${sy})` });
+    I.push({ transform: `translate(${(mixto(D0.left, D1.left, k) - l) / sx}px, ${(mixto(D0.top, D1.top, k) - tt) / sy}px) scale(${mixto(D0.width, D1.width, k) / D1.width / sx}, ${mixto(D0.height, D1.height, k) / D1.height / sy})` });
+    B.push({ borderRadius: `${r / sx}px / ${r / sy}px` });
+  }
+  caja.style.cssText = `left:${R1.left}px;top:${R1.top}px;width:${R1.width}px;height:${R1.height}px`;
+  x.src = foto.currentSrc; x.alt = ''; x.style.cssText = `width:${D1.width}px;height:${D1.height}px`;
+  caja.append(x); raiz.append(caja);
+  const e = { duration: m.duration, easing: 'linear' };
+  A(x, I, e, { fill: 'both' }); A(caja, B, e, { fill: 'both' });
+  return { caja, llega: fin(A(caja, K, e, { fill: 'both' })) };
+}
+/** Una ficha a pantalla completa. `origen`: de donde nace; `llena(cuerpo, f)` la escribe. Con `f.heroe` (marco e
+    imagen de arriba) y un origen con foto, la foto viaja. */
+function abreFicha(origen, { etiqueta: rotulo, tono = '', color, alCerrar }, llena) {
+  const raiz = nodo('div', 'capa-ficha'), velo = nodo('div', 'ficha-velo'), escena = nodo('div', 'escena'), panel = nodo('div', 'ambiente ficha ' + tono), cuerpo = nodo('div'), yo = { cuerpo, panel, heroe: null };
+  panel.append(cuerpo); escena.append(panel); raiz.append(velo, escena);
+  STICK.luces(panel)(color || (tono ? 'var(--c-tono)' : null));
+  panel.setAttribute('aria-label', rotulo);
+  llena(cuerpo, yo);
+  let oculto = null, vuelo = null, cerrando = false;
+  const suelta = () => { oculto?.style.removeProperty('visibility'); oculto = null; };
+  const esconde = o => { if (!STICK.quieto()) { oculto = o; o.style.visibility = 'hidden'; } };
+  const conFoto = () => { const m = origen?.querySelector('img.ve'); return yo.heroe && m?.naturalWidth && aLaVista(origen) ? m : null; };
+  /* De la caja del origen a la pantalla: misma escala en los dos ejes, para que nada se estire. */
+  const recogida = r => `translate(${r.left + r.width / 2 - innerWidth / 2}px, ${r.top + r.height / 2 - innerHeight / 2}px) scale(${Math.max(.12, r.width / innerWidth)})`;
+  const sube = () => STICK.cascada([...panel.querySelectorAll('[data-sube]')].filter(x => x.getBoundingClientRect().top < innerHeight), [{ opacity: 0, transform: 'translateY(22px)' }, { opacity: 1, transform: 'none' }], ENTRA, 38, 5, 110);
+  return Object.assign(yo, STICK.capa(raiz, panel, {
+    alCerrar,
+    abre() {
+      A(velo, [{ opacity: 0 }, { opacity: 1 }], t(280, STICK.SUAVE));
+      const m = conFoto(), r = aLaVista(origen);
+      if (m) {
+        const h = yo.heroe, v = vuelo = vuela(raiz, m, { marco: origen, foto: m }, { marco: h, foto: h.firstChild }, ENTRA);
+        esconde(origen); h.style.visibility = 'hidden';
+        A(escena, [{ opacity: 0 }, { opacity: 1 }], t(260, STICK.SUAVE));
+        sube();
+        const posa = async () => {
+          if (vuelo !== v || cerrando) return;
+          vuelo = null; h.style.removeProperty('visibility');
+          await fin(A(v.caja, [{ opacity: 1 }, { opacity: 0 }], t(140, STICK.SUAVE), { fill: 'both' }));
+          v.caja.remove();
+        };
+        /* La copia se queda hasta que la imagen de la ficha este lista; si se desplaza antes, se retira. */
+        void v.llega.then(() => Promise.race([h.firstChild.decode?.().catch(() => {}), STICK.esp(1500)])).then(posa);
+        panel.addEventListener('scroll', posa, { once: true, passive: true });
+        return;
+      }
+      if (r && !yo.heroe) {
+        esconde(origen);
+        A(escena, [{ transform: recogida(r) }, { transform: 'none' }], ENTRA);
+        A(escena, [{ borderRadius: '90px' }, { borderRadius: '0px' }], ENTRA);       // aparte: junto al transform lo sacaria de la tarjeta grafica
+        A(escena, [{ opacity: 0 }, { opacity: 1 }], t(150, STICK.SUAVE));
+        return;
+      }
+      A(escena, [{ opacity: 0, transform: 'translateY(26px)' }, { opacity: 1, transform: 'none' }], t(420));
+    },
+    async cierra() {
+      cerrando = true;
+      document.documentElement.classList.add('de-viaje');
+      vuelo?.caja.remove(); vuelo = null;
+      yo.heroe?.style.removeProperty('visibility');
+      A(velo, [{ opacity: 1 }, { opacity: 0 }], t(300, STICK.SUAVE), { fill: 'both' });
+      const r = aLaVista(origen), h = yo.heroe && aLaVista(yo.heroe) ? yo.heroe : null, m = conFoto();
+      try {
+        if (m && h) {
+          if (!oculto) esconde(origen);
+          const v = vuela(raiz, h.firstChild.naturalWidth ? h.firstChild : m, { marco: h, foto: h.firstChild }, { marco: origen, foto: m }, SALE);
+          h.style.visibility = 'hidden';
+          A(escena, [{ opacity: 1 }, { opacity: 0 }], t(240, STICK.SUAVE), { fill: 'both' });
+          await v.llega;
+          suelta();
+          await fin(A(v.caja, [{ opacity: 1 }, { opacity: 0 }], t(160, STICK.SUAVE), { fill: 'both' }));
+        } else if (r && !yo.heroe) {
+          const va = A(escena, [{ transform: 'none' }, { transform: recogida(r) }], SALE, { fill: 'both' });
+          A(escena, [{ borderRadius: '0px' }, { borderRadius: '90px' }], t(140), { fill: 'both' });
+          A(escena, [{ opacity: 1 }, { opacity: 1, offset: .3 }, { opacity: 0 }], t(230, 'linear'), { fill: 'both' });
+          await STICK.esp(110);
+          suelta();
+          A(origen, [{ opacity: 0, transform: 'scale(1.16)' }, { opacity: 1, transform: 'none' }], STICK.muelle(.36));
+          await fin(va);
+        } else {
+          suelta();
+          await fin(A(escena, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(26px)' }], t(240, STICK.SUAVE), { fill: 'both' }));
+        }
+      } finally { suelta(); document.documentElement.classList.remove('de-viaje'); }
+    }
+  }));
 }
 
 /* =================================================================
    PROYECTOS
    ================================================================= */
-/** La ficha de un proyecto: crece desde su tarjeta (si esta a la vista). */
-function abreObra(p, origen) {
-  const lista = [...p.piezas, ...p.extra];
+/** La ficha de un proyecto, con la imagen que se toco (o su portada) arriba; esa misma vuela desde su tarjeta. */
+function abreObra(p, origen, foto = p.portada) {
+  const lista = [foto, ...[...p.piezas, ...p.extra].filter(n => n !== foto)];
   anota(p.slug);
-  return STICK.ficha(origen || (() => [...document.querySelectorAll(`.obra[data-slug="${p.slug}"]`)].find(x => x.offsetParent)), { etiqueta: p.titulo, color: colorDe(p), alCerrar: () => anota(seccion) }, (cuerpo, f) => {
+  return abreFicha(origen, { etiqueta: p.titulo, tono: TONO(p), alCerrar: () => anota(seccion) }, (cuerpo, f) => {
     cuerpo.className = 'ficha-in';
     const tope = nodo('div', 'ficha-tope'), enviar = nodo('button', 'boton-caja'), titulo = nodo('h2', 'titulo', p.titulo);
     const ICONO_ENVIAR = trazo('<path d="M12 2v13"/><path d="m16 6-4-4-4 4"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>', 17);
@@ -2079,11 +2201,9 @@ function abreObra(p, origen) {
       setTimeout(() => { enviar.innerHTML = ICONO_ENVIAR; }, 1400);
     };
     tope.append(STICK.boton('volver', 'Volver', () => f.cierra()), enviar);
-    titulo.dataset.parte = 'nombre';
-
-    const heroe = nodo('button', 'apple-card heroe' + (p.lamina ? ' lamina' : ''));
+    const heroe = f.heroe = nodo('button', 'apple-card heroe');
     heroe.setAttribute('aria-label', 'Ampliar imagen');
-    heroe.append(imagen(p.arch, p.portada, '(min-width: 1184px) 1056px, 100vw', p.titulo));
+    heroe.append(imagen(p.arch, foto, '(min-width: 1184px) 1056px, 100vw', p.titulo));
     heroe.firstChild.loading = 'eager';
     heroe.onclick = () => visor(p, lista, 0);
 
@@ -2095,28 +2215,35 @@ function abreObra(p, origen) {
     cuerpo.append(tope, titulo, nodo('p', 'ficha-meta', p.tipo), heroe, datos, texto);
     if (p.alcance) { const c = nodo('div', 'lista-chips'); c.append(...p.alcance.map(x => etiqueta(x))); c.dataset.sube = ''; cuerpo.append(c); }
 
-    const cabeza = titulillo(deObra(p) ? 'Láminas y modelo' : 'Galería'), galeria = nodo('div', 'galeria');
-    cabeza.append(nodo('span', 'num', lista.length + ' imágenes'));
-    lista.forEach((n, k) => {
-      if (!k) return;                                   // la primera ya es la de arriba
-      const b = nodo('button', 'foto');
-      b.setAttribute('aria-label', `Ampliar imagen ${k + 1}`);
-      b.append(imagen(p.arch, n, '(min-width: 1280px) 264px, (min-width: 768px) 33vw, 50vw'));
-      b.onclick = () => visor(p, lista, k);
-      galeria.append(b);
-    });
-    for (const x of [heroe, datos, texto, cabeza, galeria]) x.dataset.sube = '';
-    if (lista.length > 1) cuerpo.append(cabeza, galeria);
+    for (const x of [heroe, datos, texto]) x.dataset.sube = '';
+    delete heroe.dataset.sube;                          // la foto no sube: llega volando
+    /* En las estructuras los planos van aparte de las vistas. */
+    const tanda = (rotulo, cuales, clase = '') => {
+      if (!cuales.length) return;
+      const cabeza = titulillo(rotulo), galeria = nodo('div', 'galeria');
+      cabeza.append(nodo('span', 'num', cuales.length + (cuales.length > 1 ? ' imágenes' : ' imagen')));
+      for (const n of cuales) {
+        const k = lista.indexOf(n), b = nodo('button', 'foto ' + clase);
+        b.setAttribute('aria-label', `Ampliar imagen ${k + 1}`);
+        b.append(imagen(p.arch, n, '(min-width: 1280px) 264px, (min-width: 768px) 33vw, 50vw'));
+        b.onclick = () => visor(p, lista, k);
+        galeria.append(b);
+      }
+      cabeza.dataset.sube = galeria.dataset.sube = '';
+      cuerpo.append(cabeza, galeria);
+    };
+    const resto = lista.slice(1), obra = deObra(p);
+    tanda('Galería', resto.filter(n => !obra || !p.extra.includes(n)));
+    if (obra) tanda('Planos', p.extra, 'plano');
   });
 }
 
 /* =================================================================
-   EL ARCHIVO: «Ver los 12» abre un panel con todos los proyectos en collage
-   y sus etiquetas. Al filtrar, las piezas viajan a su sitio nuevo.
+   EL ARCHIVO: «Ver los 12» abre un panel con todos los proyectos en collage.
+   Primero se elige arquitectura (con sus etiquetas) o estructura (con sus
+   tomas), y el panel toma el color de cada una.
    ================================================================= */
-const DISCIPLINA = p => deObra(p) ? 'Estructura' : 'Arquitectura';
 const CLASE = { vivienda:'Vivienda', corporativo:'Corporativo', carpinteria:'Carpintería' };
-const ETIQUETAS = [['Todos', () => true], ['Arquitectura', p => !deObra(p)], ['Estructura', deObra], ...Object.entries(CLASE).map(([g, n]) => [n, p => p.grupo === g])];
 /** Las proporciones de cada fila, segun el ancho de la pantalla. */
 const FILAS = {
   4: [[1.7, .85, 1.25, 1.1], [.85, 1.5, 1.1, 1.45], [1.25, 1.7, .85, 1.1]],
@@ -2134,63 +2261,86 @@ function repartoCollage(n) {
   }
   return filas;
 }
-function piezaCollage(p) {
-  const b = nodo('button', 'obra pieza-collage' + (p.lamina ? ' en-plano' : '')), foto = nodo('span', 'obra-foto'), pie = nodo('span', 'collage-pie'), tags = nodo('span', 'collage-tags');
-  const sizes = '(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 100vw', corto = SELECCION.find(x => x[0] === p.slug)?.[1], m = imagen(p.arch, p.portada, sizes);
-  b.dataset.slug = p.slug;
+function piezaCollage(p, n, rotulo) {
+  const b = nodo('button', 'obra pieza-collage'), foto = nodo('span', 'obra-foto'), pie = nodo('span', 'collage-pie'), tags = nodo('span', 'collage-tags');
+  const sizes = '(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 100vw', corto = SELECCION.find(x => x[0] === p.slug)?.[1], m = imagen(p.arch, n, sizes);
   b.setAttribute('aria-label', `Ver ${p.titulo}`);
+  b.n = n;
   m.classList.add('ve');
   foto.append(m);
-  tags.append(nodo('span', 'disc', DISCIPLINA(p)));
-  if (CLASE[p.grupo]) tags.append(nodo('span', '', CLASE[p.grupo]));
+  tags.append(nodo('span', '', rotulo));
   pie.append(nodo('b', '', corto || p.titulo), tags);
   b.append(foto, pie);
-  b.onclick = () => abreConFoto(p, b);
+  b.onclick = () => abreObra(p, b, b.n);
+  if (deObra(p)) return b;                              // en estructura cada pieza ya es una toma distinta
 
   /* Con el cursor encima va pasando las imagenes del proyecto. */
   let ronda = null, j = 0;
-  const pone = (n, al) => { const x = imagen(p.arch, n, sizes); x.loading = 'eager'; x.classList.add('ve'); x.onload = () => { if (al && ronda == null) return; for (const y of foto.children) y.classList.remove('ve'); foto.append(x); fin(A(x, [{ opacity: 0 }, { opacity: 1 }], t(420, STICK.SUAVE))).then(() => { while (foto.children.length > 1) foto.firstChild.remove(); }); }; };
-  b.onpointerenter = e => { if (e.pointerType === 'mouse' && !STICK.quieto() && p.piezas.length > 1 && ronda == null) ronda = setInterval(() => { j = (j + 1) % p.piezas.length; pone(p.piezas[j], true); }, 1500); };
-  b.onpointerleave = () => { if (ronda == null) return; clearInterval(ronda); ronda = null; if (j) { j = 0; pone(p.portada); } };
+  const pone = (k, al) => { const x = imagen(p.arch, k, sizes); x.loading = 'eager'; x.onload = () => { if (al && ronda == null) return; for (const y of foto.children) y.classList.remove('ve'); x.classList.add('ve'); b.n = k; foto.append(x); fin(A(x, [{ opacity: 0 }, { opacity: 1 }], t(420, STICK.SUAVE))).then(() => { while (foto.children.length > 1) foto.firstChild.remove(); }); }; };
+  b.onpointerenter = e => { if (e.pointerType === 'mouse' && !STICK.quieto() && p.piezas.length > 1 && ronda == null) ronda = setInterval(() => { if (b.style.visibility === 'hidden') return; j = (j + 1) % p.piezas.length; pone(p.piezas[j], true); }, 1500); };
+  b.onpointerleave = () => { if (ronda == null) return; clearInterval(ronda); ronda = null; if (j && b.style.visibility !== 'hidden') { j = 0; pone(p.portada); } };
   return b;
 }
 function abreArchivo() {
   /* Primero los de la portada, en su orden; luego el resto. */
   const puestos = SELECCION.map(x => x[0]), orden = [...puestos.map(x => TODOS.find(p => p.slug === x)), ...TODOS.filter(p => !puestos.includes(p.slug))];
-  const piezas = new Map(orden.map(p => [p.slug, piezaCollage(p)])), collage = nodo('div', 'collage');
-  let elegida = 0, forma = '';
-  const arma = () => {
-    const lista = orden.filter(ETIQUETAS[elegida][1]), antes = new Map([...collage.querySelectorAll('.pieza-collage')].map(b => [b, b.getBoundingClientRect()]));
-    let k = 0;
-    collage.replaceChildren(...repartoCollage(lista.length).map(fila => {
-      const f = nodo('div', 'collage-fila' + (fila.length === 1 ? ' sola' : ''));
+  const arq = orden.filter(p => !deObra(p)), est = orden.filter(deObra), nTomas = est.reduce((n, p) => n + p.piezas.length, 0);
+  /* Las tomas de las estructuras se alternan: una de cada proyecto. */
+  const piezasEst = est[0].piezas.flatMap((_, k) => est.map((p, i) => { const q = i % 2 === k % 2 ? est[0] : est[1]; return piezaCollage(q, q.piezas[k], q.tomas[k]); }));
+  const piezasArq = arq.map(p => Object.assign(piezaCollage(p, p.portada, CLASE[p.grupo]), { grupo: p.grupo }));
+  const collage = nodo('div', 'collage'), tags = nodo('div', 'etiquetas-filtro');
+  let deEst = false, grupo = '', forma = '', turnoArma = 0;
+  const lista = () => deEst ? piezasEst : piezasArq.filter(b => !grupo || b.grupo === grupo);
+  const pone = () => {
+    const l = lista(); let k = 0;
+    collage.replaceChildren(...repartoCollage(l.length).map(fila => {
+      const f = nodo('div', 'collage-fila');
       f.style.aspectRatio = fila.reduce((a, r) => a + r, 0);
-      f.append(...fila.map(r => { const b = piezas.get(lista[k++].slug); b.style.setProperty('--r', r); return b; }));
+      f.append(...fila.map(r => { const b = l[k++]; b.style.setProperty('--r', r); return b; }));
       return f;
     }));
-    if (!antes.size) return;
-    for (const b of collage.querySelectorAll('.pieza-collage')) {
-      const a = antes.get(b), r = b.getBoundingClientRect();
-      if (a) A(b, [{ transform: `translate(${a.left - r.left}px, ${a.top - r.top}px)` }, { transform: 'none' }], STICK.muelle(.46));
-      else A(b, [{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], t(360));
-    }
   };
-  const tamano = () => { const x = innerWidth >= 1024 ? 4 : innerWidth >= 768 ? 3 : 2; if (x !== forma) { forma = x; arma(); } };
-  STICK.ficha($('ver-todos'), { etiqueta: 'Todos los proyectos', alCerrar: () => removeEventListener('resize', tamano) }, (cuerpo, f) => {
-    cuerpo.className = 'ficha-in archivo';
-    const tope = nodo('div', 'ficha-tope'), cabeza = nodo('div', 'archivo-cabeza'), tags = nodo('div', 'etiquetas-filtro');
-    tope.append(STICK.boton('volver', 'Volver', () => f.cierra()));
-    tags.setAttribute('role', 'group'); tags.setAttribute('aria-label', 'Filtrar proyectos');
-    ETIQUETAS.forEach(([n, cual], i) => {
+  /** Al elegir otra cosa, lo que habia se va y lo nuevo entra fila por fila. */
+  const cambia = async () => {
+    const yo = ++turnoArma;
+    await fin(A(collage, [{ opacity: 1 }, { opacity: 0 }], t(130, STICK.SUAVE), { fill: 'both' }));
+    if (yo !== turnoArma) return;
+    pone();
+    STICK.limpia(collage);
+    STICK.cascada(collage.children, [{ opacity: 0, transform: 'translateY(24px) scale(.985)' }, { opacity: 1, transform: 'none' }], t(480), 55, 5);
+  };
+  const pintaTags = () => {
+    if (deEst) { tags.replaceChildren(nodo('span', '', `${est.length} proyectos · ${nTomas} tomas del modelo`)); return; }
+    tags.replaceChildren(...[['', 'Todos'], ...Object.entries(CLASE)].map(([g, n]) => {
       const b = nodo('button', '', n);
-      b.type = 'button';
-      b.append(nodo('small', 'num', orden.filter(cual).length));
+      b.append(nodo('small', 'num', g ? arq.filter(p => p.grupo === g).length : arq.length));
+      b.setAttribute('aria-pressed', grupo === g);
+      b.onclick = () => { if (grupo === g) return; grupo = g; for (const x of tags.children) x.setAttribute('aria-pressed', x === b); void cambia(); };
+      return b;
+    }));
+  };
+  const tamano = () => { const x = innerWidth >= 1024 ? 4 : innerWidth >= 768 ? 3 : 2; if (x !== forma) { forma = x; pone(); } };
+  abreFicha(null, { etiqueta: 'Todos los proyectos', tono: 'tono-arq', alCerrar: () => removeEventListener('resize', tamano) }, (cuerpo, f) => {
+    cuerpo.className = 'ficha-in archivo';
+    const tope = nodo('div', 'ficha-tope'), cabeza = nodo('div', 'archivo-cabeza'), dos = nodo('div', 'disciplinas');
+    tope.append(STICK.boton('volver', 'Volver', () => f.cierra()));
+    dos.setAttribute('role', 'group'); dos.setAttribute('aria-label', 'Arquitectura o estructura');
+    tags.setAttribute('role', 'group'); tags.setAttribute('aria-label', 'Filtrar proyectos');
+    ['Arquitectura', 'Estructura'].forEach((n, i) => {
+      const b = nodo('button', '', n);
       b.setAttribute('aria-pressed', !i);
-      b.onclick = () => { if (elegida === i) return; elegida = i; [...tags.children].forEach((x, j) => x.setAttribute('aria-pressed', j === i)); arma(); };
-      tags.append(b);
+      b.onclick = () => {
+        if (deEst === !!i) return;
+        deEst = !!i;
+        [...dos.children].forEach((x, j) => x.setAttribute('aria-pressed', j === i));
+        f.panel.classList.toggle('tono-arq', !deEst); f.panel.classList.toggle('tono-est', deEst);
+        pintaTags();
+        void cambia();
+      };
+      dos.append(b);
     });
-    cabeza.append(nodo('h2', 'titulo', 'Todos los proyectos'), tags);
-    cabeza.dataset.sube = ''; collage.dataset.sube = '';
+    cabeza.append(dos, tags);
+    pintaTags();
     cuerpo.append(tope, cabeza, collage);
     tamano();
   });
@@ -2263,19 +2413,11 @@ function corre(d) {
   };
   requestAnimationFrame(cada);
 }
-/** La ficha nace de la foto que se estaba viendo y vuelve a ella: la piel de la ficha lleva esa misma imagen, en su mismo sitio. */
-function abreConFoto(p, marco) {
-  const m = marco.querySelector('img.ve'), piel = abreObra(p, marco).cuerpo.parentElement.querySelector('.piel');
-  if (!m || !m.naturalWidth) return;
-  const r = m.getBoundingClientRect(), base = piel.getBoundingClientRect(), k = (p.lamina ? Math.min : Math.max)(r.width / m.naturalWidth, r.height / m.naturalHeight), w = m.naturalWidth * k, h = m.naturalHeight * k;
-  piel.style.background = `#101111 url("${m.currentSrc}") ${r.left - base.left + (r.width - w) / 2}px ${r.top - base.top + (r.height - h) / 2}px / ${w}px ${h}px no-repeat`;
-}
 function pintaCinta() {
   $('cinta').replaceChildren(...SELECCION.map(([slug, corto, vistas], k) => {
-    const p = TODOS.find(x => x.slug === slug), h = nodo('button', 'pieza-obra'), marco = nodo('span', 'obra marco-obra' + (p.lamina ? ' en-plano' : '')), rayas = nodo('span', 'rayas'), pie = nodo('span', 'pieza-pie'), texto = nodo('span'), ir = nodo('span', 'pieza-ir');
+    const p = TODOS.find(x => x.slug === slug), h = nodo('button', 'pieza-obra'), marco = nodo('span', 'obra marco-obra'), rayas = nodo('span', 'rayas'), pie = nodo('span', 'pieza-pie'), texto = nodo('span'), ir = nodo('span', 'pieza-ir');
     h.datos = { p, vistas }; h.v = 0;
     h.setAttribute('aria-label', `Ver ${p.titulo}`);
-    marco.dataset.slug = p.slug;
     rayas.append(...vistas.map(() => nodo('i')));
     marco.append(nodo('span', 'obra-foto'), rayas, nodo('span', 'donde', vistas[0][1]));
     h.style.setProperty('--n', Math.min(k, 4));
@@ -2284,7 +2426,7 @@ function pintaCinta() {
     pie.append(texto, ir);
     h.append(marco, pie);
     h.onpointerenter = e => { if (e.pointerType === 'mouse') { CIN.encima = true; enTurno(k); } };
-    h.onclick = () => abreConFoto(p, marco);
+    h.onclick = () => abreObra(p, marco, vistas[h.v][0]);
     vista(h, 0);
     return h;
   }));
@@ -2370,37 +2512,35 @@ function tarjetaMac(a, k) {
   texto.append(marca, nodo('h3', '', a.nombre), nodo('p', 'frase', a.frase), ir, nodo('p', 'que', a.que), cifras, nodo('p', 'mac-partes', a.partes.join(' · ')));
   if (a.url) texto.append(enlaceApp(a));
   art.append(texto, vitrinaMac(a, a.capturas, true));
-  art.onclick = () => { if (innerWidth < 768) abreApp(a, art); };      // en el celular la pieza es corta: lo demas esta en su ficha
+  art.onclick = () => { if (innerWidth < 768) abreApp(a, art.querySelector('.ventana')); };      // en el celular la pieza es corta: lo demas esta en su ficha
   return art;
 }
 /** La ficha de una app de todos los dias: que hace y su vista previa. */
 function abreApp(a, origen) {
-  STICK.ficha(origen, { etiqueta: a.nombre, color: 'var(--purple)' }, (cuerpo, f) => {
+  abreFicha(origen, { etiqueta: a.nombre }, (cuerpo, f) => {
     cuerpo.className = 'ficha-in';
     const tope = nodo('div', 'ficha-tope'), cabeza = nodo('div', 'ficha-app'), titulo = nodo('h2', 'titulo', a.nombre), texto = nodo('p', 'ficha-texto', a.que), partes = nodo('div', 'lista-chips');
-    const sube = [texto, partes];
     tope.append(STICK.boton('volver', 'Volver', () => f.cierra()));
-    titulo.dataset.parte = 'nombre';
     cabeza.append(iconoApp(a, 'grande'), titulo);
     partes.append(...a.partes.map(x => etiqueta(x)));
     cuerpo.append(tope, cabeza, nodo('p', 'ficha-meta', `${a.plataforma} · ${a.estado}`), texto, partes);
-    if (a.previa || a.capturas) { const v = vitrinaMac(a, a.previa || a.capturas, false); v.classList.add('previa'); cuerpo.append(v); sube.push(v); }
-    if (a.url) { const e = enlaceApp(a); cuerpo.append(e); sube.push(e); }
-    for (const x of sube) x.dataset.sube = '';
+    if (a.previa || a.capturas) { const v = vitrinaMac(a, a.previa || a.capturas, false); v.classList.add('previa'); v.querySelectorAll('img').forEach(m => { m.loading = 'eager'; }); cuerpo.append(v); }
+    if (a.url) cuerpo.append(enlaceApp(a));
   });
 }
 function tarjetaApp(a) {
   const b = nodo('button', 'apple-card toca app'), cabeza = nodo('span', 'app-cabeza'), nombre = nodo('b', 'nombre', a.nombre), ver = nodo('span', 'ver');
-  nombre.dataset.parte = 'nombre';
   cabeza.append(iconoApp(a), nombre);
   ver.innerHTML = trazo('<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>', 15);
   ver.append(a.previa ? 'Vista previa' : 'Ver más');
   b.append(cabeza, nodo('span', 'que', a.que), ver);
-  b.onclick = () => abreApp(a, b);
+  b.onclick = () => abreApp(a, innerWidth < 768 ? b.querySelector('.icono-app') : b);
   return b;
 }
 $('ventanas').append(...APPS.filter(a => a.capturas).map(tarjetaMac));
 $('diarias').append(...DIARIAS.map(n => tarjetaApp(APPS.find(a => a.nombre === n))));
+/* Las vistas previas se piden al llegar a Software: asi la ficha abre con su imagen puesta. */
+new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); for (const n of DIARIAS) for (const c of APPS.find(a => a.nombre === n).previa || []) { const m = new Image(); m.src = c.src; } }).observe($('ventanas'));
 
 /* =================================================================
    PORTADA: la palabra, letra por letra.
@@ -2591,7 +2731,7 @@ function puerta() {
   const lienzo = $('galaxia'), c = lienzo.getContext('2d');
   if (!c) return;
   const ALTO = 2.3, PASO = .2;            // la galaxia mide 2,3 pantallas de alto y se repite; la banda viaja a un quinto del desplazamiento
-  let w = 0, h = 0, dpr = 1, H = 0, estrellas = [], nube = null, claro = false, suave = null, cuadro = 0, s = 1;
+  let w = 0, h = 0, dpr = 1, H = 0, estrellas = [], nube = null, claro = false, suave = null, cuadro = 0, s = 1, deriva = 0, antes = 0;
   const azar = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
   const campana = () => (azar() + azar() + azar() - 1.5) / 1.5;      // de -1 a 1, casi siempre cerca de 0
   /* La banda cruza en diagonal; `u` la recorre de punta a punta. */
@@ -2640,7 +2780,9 @@ function puerta() {
     });
   }
   function pinta(ahora) {
-    const tt = ahora / 1000, real = scrollY + tt * 9;                  // aun quieta, deriva despacio
+    /* Aun quieta, deriva despacio. El reloj se detiene con ella: si no, al cerrar una ficha daria un salto. */
+    deriva += Math.min(80, ahora - antes) * .009; antes = ahora;
+    const tt = ahora / 1000, real = scrollY + deriva;
     if (suave == null) suave = real;
     suave += (real - suave) * .16;
     const vel = Math.max(-70, Math.min(70, real - suave));
@@ -2675,9 +2817,9 @@ function puerta() {
   }
   (function gira(ahora) {
     requestAnimationFrame(gira);
-    if (document.hidden || document.body.classList.contains('bloqueado')) return;
+    if (document.hidden || document.body.classList.contains('bloqueado') || document.documentElement.classList.contains('de-viaje')) return;
     /* Quieta basta con la mitad de los cuadros: solo titila. */
-    if (++cuadro % 2 && suave != null && Math.abs(scrollY + ahora / 1000 * 9 - suave) < 1.5) return;
+    if (++cuadro % 2 && suave != null && Math.abs(scrollY + deriva - suave) < 1.5) return;
     pinta(ahora);
   })(performance.now());
 })();
