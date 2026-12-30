@@ -1,11 +1,11 @@
 """Tomas de las estructuras del portafolio, hechas desde los modelos de Revit con Blender (Cycles).
-blender -b --factory-startup -P tomas_estructuras.py -- <gambita.json|loma.json> <carpeta> <ancho> <muestras> TOMA [TOMA...]
+blender -b --factory-startup -P tomas_estructuras.py -- <gambita.json|loma.json|masaryk.json> <carpeta> <ancho> <muestras> TOMA [TOMA...]
 El json lo saca extraer_revit.py (solo lee el modelo)."""
 import bpy, json, math, sys, os
 from mathutils import Vector
 fuente, carpeta, ancho, muestras, *tomas = sys.argv[sys.argv.index('--') + 1:]
 ancho, muestras = int(ancho), int(muestras)
-obra = 'gambita' if 'gambita' in os.path.basename(fuente) else 'loma'
+obra = next(o for o in ('gambita', 'loma', 'masaryk') if o in os.path.basename(fuente))
 D = json.load(open(fuente))
 rgb = lambda h: tuple((lambda x: x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4)(int(h[i:i + 2], 16) / 255) for i in (1, 3, 5)) + (1,)
 
@@ -72,6 +72,7 @@ def vidrio():
 
 # ---------- modelo
 mallas = [m for m in D['mallas'] if min(v[2] for v in m['v']) > -6 and max(v[0] for v in m['v']) < 60 and 'DETALLE' not in m['t']]
+if obra == 'masaryk': mallas = [m for m in mallas if max(v[2] for v in m['v']) < 9]   # fuera las piezas sueltas de los despieces
 X = [v for m in mallas for v in m['v']]
 cx, cy = [(min(v[i] for v in X) + max(v[i] for v in X)) / 2 for i in (0, 1)]
 OBJ = []
@@ -96,7 +97,7 @@ def caja(n, x0, x1, y0, y1, z0, z1, mat):
     me.from_pydata(v, [], [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)])
     o = bpy.data.objects.new(n, me); me.materials.append(mat); S.collection.objects.link(o); PISO.append(o); return o
 G = 200
-if obra == 'gambita': caja('suelo', -G, G, -G, G, -.4, -.02, SUE)
+if obra != 'loma': caja('suelo', -G, G, -G, G, -.4, -.02, SUE)
 else:
     y = 3.25 - cy
     caja('bajo', -G, G, -G, y, -3.5, -3.12, SUE); caja('alto', -G, G, y, G, -3.5, .1, SUE); caja('agua', -5.95 - cx, -1.15 - cx, -7.75 - cy, -2.25 - cy, -3.2, -3.06, AGU)

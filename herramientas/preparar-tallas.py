@@ -20,7 +20,7 @@ no aporta nada deja de ofrecerse.
 
     python herramientas/preparar-tallas.py
 """
-import glob, json, os, re, sys
+import base64, glob, io, json, os, re, sys
 from PIL import Image
 
 RAIZ    = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -28,6 +28,20 @@ RENDERS = os.path.join(RAIZ, 'assets', 'renders')
 HTML    = os.path.join(RAIZ, 'index.html')
 ANCHO_SM = 900
 CALIDAD  = 82
+
+def luces(html, tallas):
+    """La luz de detras de la cinta: cada render de SELECCION en 24 x 24, dentro del html.
+    Dibujar el render entero para sacarla trababa el telefono en pleno deslizamiento (75 a 190 ms)."""
+    arch = dict(re.findall(r"slug:'([^']+)', arch:'([^']+)'", html))
+    bloque = re.search(r'const SELECCION = \[(.*?)\n\];', html, re.S).group(1)
+    luz = {}
+    for slug, vistas in re.findall(r"\['([^']+)', '[^']+', \[(\[.*?\])\]\]", bloque):
+        for n in re.findall(r"\[(\d+), '", vistas):
+            k = f'{arch[slug]}-{int(n):02d}'
+            with Image.open(os.path.join(RENDERS, k + '.webp')) as im:
+                b = io.BytesIO(); im.convert('RGB').resize((24, 24), Image.LANCZOS).save(b, 'WEBP', quality=60, method=6)
+            luz[k] = base64.b64encode(b.getvalue()).decode()
+    return luz
 
 def main():
     bases = sorted(f for f in glob.glob(os.path.join(RENDERS, '*.webp'))
@@ -81,12 +95,17 @@ def main():
                        f'const TALLAS = {compacto};', html, count=1, flags=re.S)
     if not n:
         sys.exit('No se encontro `const TALLAS = {...};` en index.html')
-    open(HTML, 'w', encoding='utf-8').write(nuevo)
+    luz = json.dumps(luces(nuevo, tallas), separators=(',', ':'))
+    nuevo, n = re.subn(r'const LUZ = \{.*?\};', lambda _: f'const LUZ = {luz};', nuevo, count=1, flags=re.S)
+    if not n:
+        sys.exit('No se encontro `const LUZ = {...};` en index.html')
+    open(HTML, 'w', encoding='utf-8', newline='\n').write(nuevo)
 
     peso = sum(os.path.getsize(f) for f in glob.glob(os.path.join(RENDERS, '*@sm.webp')))
     print(f'{escritas} tallas de {ANCHO_SM} px escritas ({peso/1048576:.1f} MB)')
     print(f'{saltadas} imagenes ya eran pequeñas y no la necesitan')
     print(f'{sin2x} imagenes dejan de ofrecer @2x porque no era mas ancha que la base')
+    print(f'mapa LUZ reescrito ({len(luz)/1024:.1f} KB)')
     print(f'mapa TALLAS reescrito en index.html ({len(compacto)/1024:.1f} KB)')
 
 if __name__ == '__main__':

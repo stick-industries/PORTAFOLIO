@@ -870,6 +870,9 @@ html:not(.light) .tono-est .apple-card { background: rgb(33 49 66 / .88); }
   /* La vecina gira sobre su canto cercano: asi se asoma siempre. */
   .pieza-obra { width: 80vw; scroll-snap-align: center; scroll-snap-stop: always; }
   .marco-obra { aspect-ratio: auto; height: clamp(300px, calc(100svh - 372px), 114vw); transform-origin: calc(50% - var(--d, 0) * 50%) 50%; transform: perspective(1000px) rotateY(calc(var(--d, 0) * -14deg)) scale(calc(1 - max(var(--d, 0), -1 * var(--d, 0)) * .07)); transition: filter .5s var(--suave); }
+  /* Capas propias y sin entrada en cascada: quien llega y desliza de una no se topa con las tarjetas aun entrando. */
+  .marco-obra, .marco-obra .obra-foto img.ve { will-change: transform, translate; }
+  .cinta .pieza-obra, .cinta.asoma:not(.visto) .pieza-obra { transition: none; opacity: 1; translate: none; }
   .pieza-obra:not(.turno) .marco-obra { filter: brightness(.6); }
   .pieza-obra:not(.turno) .pieza-pie { opacity: .35; }
   .pieza-pie { padding-top: 14px; transition: opacity .4s var(--suave); }
@@ -992,7 +995,8 @@ html:not(.light) .tono-est .apple-card { background: rgb(33 49 66 / .88); }
 .heroe { display: block; width: 100%; aspect-ratio: 16 / 9; margin-top: 22px; overflow: hidden; padding: 0; cursor: zoom-in; }
 .heroe img, .foto img { width: 100%; height: 100%; object-fit: cover; }
 .datos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 12px; }
-@media (min-width: 768px) { .datos { grid-template-columns: repeat(4, 1fr); } }
+.datos > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (min-width: 768px) { .datos { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; } .datos > :last-child:nth-child(odd) { grid-column: auto; } }
 .dato { padding: 14px 16px; }
 .dato b { display: block; margin-top: 2px; font-size: 14.5px; }
 .ficha-texto { max-width: 68ch; margin-top: 22px; font-size: 15px; line-height: 1.65; color: var(--tinta-2); text-wrap-style: pretty; }
@@ -1624,7 +1628,7 @@ window.STICK = Object.assign(window.STICK || {}, (() => {
 </script>
 <script>
 'use strict';
-const VERSION = 'v50';
+const VERSION = 'v51';
 const SITIO = 'https://stick-industries.github.io/PORTAFOLIO';
 const { nodo, trazo, A, t, fin } = STICK;
 const $ = id => document.getElementById(id);
@@ -1734,7 +1738,13 @@ const SECUNDARIOS = [
     grupo:'carpinteria', lugar:'Bucaramanga', anio:'2026', estado:'Terminado',
     coord:[7.12,-73.12],
     portada:1, piezas:[1,2,3], extra:[],
-    texto:'Cocina oscura con listones verticales en madera y encimera clara. El estudio buscaba controlar el contraste: mucho mueble negro exige que la luz de trabajo quede exactamente donde se va a instalar.' }
+    texto:'Cocina oscura con listones verticales en madera y encimera clara. El estudio buscaba controlar el contraste: mucho mueble negro exige que la luz de trabajo quede exactamente donde se va a instalar.' },
+
+  { slug:'vestier-isla', arch:'vestier', titulo:'Vestier con isla', tipo:'Carpintería a medida',
+    grupo:'carpinteria', lugar:null, anio:'2026', estado:'Propuesta',
+    coord:null,
+    portada:1, piezas:[1,2,3,4], extra:[],
+    texto:'Vestier en U con una isla joyero de tapa de vidrio, zapateros junto al ventanal y vitrina iluminada para bolsos. Lo modelé mueble por mueble, con sus espesores, divisiones y luz LED, para decidir la distribución antes de fabricar.' }
 ];
 
 /* INGENIERIA ESTRUCTURAL — seccion propia (#estructuras).
@@ -1763,13 +1773,22 @@ const ESTRUCTURALES = [
     tomas:['Estructura', 'Voladizos y piscina', 'Fachada', 'Losa nervada', 'Pórticos', 'Vista aérea'],
     alcance:['Predimensionamiento NSR-10', 'Títulos B y C', 'Modelo en Revit y ETABS',
              'Acero propuesto con ATLAS', 'Planos 1:50 · REV-0 a REV-4'],
-    texto:'Vivienda de tres niveles con sótano y cubierta. Predimensioné columnas, vigas, viguetas y riostras bajo los Títulos B y C de la NSR-10, armé el modelo para ETABS y usé ese análisis para que ATLAS propusiera el acero de vigas y columnas.' }
+    texto:'Vivienda de tres niveles con sótano y cubierta. Predimensioné columnas, vigas, viguetas y riostras bajo los Títulos B y C de la NSR-10, armé el modelo para ETABS y usé ese análisis para que ATLAS propusiera el acero de vigas y columnas.' },
+
+  { slug:'bosque-de-masaryk', arch:'masaryk', titulo:'Bosque de Masaryk', tipo:'Estructura de concreto · 2 niveles',
+    grupo:'estructural', lugar:null, anio:'2026', estado:'Emitido · REV-8',
+    coord:null,
+    portada:11, piezas:[11,12,13,14,15,16], extra:[],
+    tomas:['Estructura', 'Pórticos', 'Entrepiso nervado', 'Cimentación y acero', 'Fachada', 'Vista aérea'],
+    alcance:['Modelo estructural en Revit', 'Actualización a la arquitectura nueva', 'Pórticos de concreto DES',
+             'Acero de zapatas modelado', 'Despiece de vigas, viguetas y columnas', 'Láminas E01–E13 · 8 revisiones'],
+    texto:'Casa de dos niveles en pórticos de concreto con placa aligerada. Actualicé el modelo estructural a la arquitectura definitiva, adapté los despieces del ingeniero estructural a las nuevas luces y emití el juego completo de trece láminas, de la cimentación a la mampostería.' }
 ];
 
 const TODOS = [...PRINCIPALES, ...SECUNDARIOS, ...ESTRUCTURALES];
 
 /* Los que se muestran de entrada, en este orden: proyecto, nombre corto y las vistas que va pasando,
-   cada una con el espacio que se ve. El resto sale con «Ver los 12». */
+   cada una con el espacio que se ve. El resto sale con «Ver todos». */
 const SELECCION = [
   ['cantabria-23', 'Cantabria 23', [[9, 'Fachada y piscina'], [13, 'Sala'], [5, 'Cocina'], [10, 'Alcoba']]],
   ['coincafex', 'Coincafex', [[3, 'Fachada'], [5, 'Recepción'], [10, 'Sala de juntas'], [6, 'Oficinas']]],
@@ -1952,7 +1971,9 @@ const ruta2x = (a, i) => `assets/renders/${clave(a,i)}@2x.webp`;
    ruitoque-01 —la portada de Punta Ruitoque— eran 424 KB en vez de 347.
    A mano esto se desincroniza el dia que entre un render; por eso lo
    escribe el script y no la mano. */
-const TALLAS = {"cantabria-1-01":[900,1600,2560],"cantabria-1-02":[900,1600,2560],"cantabria-1-03":[900,1600,2560],"cantabria-1-04":[900,1600,2560],"cantabria-1-05":[900,1600,2560],"cantabria-1-06":[900,1600,2560],"cantabria-1-07":[900,1600,2560],"cantabria-1-08":[900,1600,2560],"cantabria-1-09":[900,1600,2560],"cantabria-1-10":[900,1600,2560],"cantabria-1-11":[900,1600,2560],"cantabria-1-12":[900,1600,2560],"cantabria-1-13":[900,1600,2560],"cantabria-1-14":[900,1600,2560],"cantabria-1-15":[900,1600,2560],"cantabria-23-01":[900,1600,2560],"cantabria-23-02":[900,1600,2560],"cantabria-23-03":[900,1600,2560],"cantabria-23-04":[900,1600,2560],"cantabria-23-05":[900,1600,2560],"cantabria-23-06":[900,1600,2560],"cantabria-23-07":[900,1280,0],"cantabria-23-08":[900,1376,0],"cantabria-23-09":[900,1600,2560],"cantabria-23-10":[900,1600,2560],"cantabria-23-11":[900,1600,2560],"cantabria-23-12":[900,1600,2560],"cantabria-23-13":[900,1600,2560],"casa-will-01":[900,1600,2560],"casa-will-02":[900,1600,2560],"casa-will-03":[900,1600,2560],"cazadores-01":[900,1600,2560],"cazadores-02":[900,1600,2560],"cazadores-03":[900,1600,2560],"cazadores-04":[900,1600,2560],"cazadores-05":[900,1600,2560],"cazadores-06":[900,1600,2560],"cazadores-07":[900,1600,2560],"cazadores-08":[900,1600,2560],"cazadores-09":[900,1600,2560],"cazadores-10":[900,1600,2253],"cazadores-11":[900,1600,2560],"cazadores-12":[900,1600,2560],"cazadores-13":[900,1600,2560],"cazadores-14":[900,1600,2560],"coincafex-01":[900,1600,1672],"coincafex-02":[900,1600,1677],"coincafex-03":[900,1600,1672],"coincafex-04":[900,1600,1672],"coincafex-05":[900,1600,1672],"coincafex-06":[900,1600,1677],"coincafex-09":[900,1600,1920],"coincafex-10":[900,1600,1677],"gambita-01":[900,1600,2560],"gambita-02":[900,1600,2560],"gambita-03":[900,1600,2560],"gambita-04":[900,1600,2560],"gambita-05":[900,1600,2560],"gambita-06":[900,1600,2560],"gambita-07":[900,1600,2560],"gambita-08":[900,1600,2560],"gambita-09":[900,1600,2560],"gambita-11":[900,1600,2560],"gambita-12":[900,1600,2560],"gambita-13":[900,1600,2560],"gambita-14":[900,1600,2560],"gambita-15":[900,1600,2560],"gambita-16":[900,1600,2560],"lebrija-01":[900,1600,1679],"lebrija-02":[900,1600,2560],"lebrija-03":[900,1392,0],"lebrija-04":[900,1600,2560],"lebrija-05":[900,1152,0],"lebrija-06":[900,1600,2560],"lebrija-07":[900,1600,2560],"lebrija-08":[900,1600,2560],"lebrija-09":[900,1600,2560],"lebrija-10":[900,1600,2560],"lebrija-11":[900,1600,2560],"lebrija-12":[900,1600,2560],"lebrija-13":[900,1266,0],"lebrija-14":[900,1439,0],"lebrija-15":[900,1439,0],"lebrija-16":[900,1510,0],"lebrija-17":[900,1600,2560],"lote132-01":[900,1600,2560],"lote132-02":[900,1600,2560],"lote132-03":[900,1600,2560],"lote132-04":[900,1600,2560],"lote132-05":[900,1600,2560],"lote132-06":[900,1600,2560],"lote132-07":[900,1600,2560],"lote132-08":[900,1600,2560],"lote132-11":[900,1600,2560],"lote132-12":[900,1600,2560],"lote132-13":[900,1600,2560],"lote132-14":[900,1600,2560],"lote132-15":[900,1600,2560],"lote132-16":[900,1600,2560],"mediterranea-01":[900,1600,1638],"mediterranea-02":[900,1430,0],"mediterranea-03":[900,1386,0],"punta-01":[900,1600,2560],"punta-02":[900,1600,2560],"punta-03":[900,1600,2560],"punta-04":[900,1600,2560],"punta-05":[900,1344,0],"punta-06":[900,1600,2560],"punta-07":[900,1600,2560],"punta-08":[900,1600,2560],"punta-09":[900,1600,2560],"punta-10":[900,1600,2560],"punta-11":[900,1600,2560],"punta-12":[900,1600,2560],"punta-13":[900,1600,2560],"punta-14":[900,1600,2560],"punta-15":[900,1600,2560],"punta-16":[900,1600,2560],"punta-17":[900,1600,2560],"punta-18":[900,1600,2560],"punta-19":[900,1600,2560],"punta-20":[900,1600,2560],"punta-21":[900,1600,2560],"punta-22":[900,1600,2560],"ruitoque-01":[900,1536,0],"ruitoque-02":[900,1536,0]};
+const TALLAS = {"cantabria-1-01":[900,1600,2560],"cantabria-1-02":[900,1600,2560],"cantabria-1-03":[900,1600,2560],"cantabria-1-04":[900,1600,2560],"cantabria-1-05":[900,1600,2560],"cantabria-1-06":[900,1600,2560],"cantabria-1-07":[900,1600,2560],"cantabria-1-08":[900,1600,2560],"cantabria-1-09":[900,1600,2560],"cantabria-1-10":[900,1600,2560],"cantabria-1-11":[900,1600,2560],"cantabria-1-12":[900,1600,2560],"cantabria-1-13":[900,1600,2560],"cantabria-1-14":[900,1600,2560],"cantabria-1-15":[900,1600,2560],"cantabria-23-01":[900,1600,2560],"cantabria-23-02":[900,1600,2560],"cantabria-23-03":[900,1600,2560],"cantabria-23-04":[900,1600,2560],"cantabria-23-05":[900,1600,2560],"cantabria-23-06":[900,1600,2560],"cantabria-23-07":[900,1280,0],"cantabria-23-08":[900,1376,0],"cantabria-23-09":[900,1600,2560],"cantabria-23-10":[900,1600,2560],"cantabria-23-11":[900,1600,2560],"cantabria-23-12":[900,1600,2560],"cantabria-23-13":[900,1600,2560],"casa-will-01":[900,1600,2560],"casa-will-02":[900,1600,2560],"casa-will-03":[900,1600,2560],"cazadores-01":[900,1600,2560],"cazadores-02":[900,1600,2560],"cazadores-03":[900,1600,2560],"cazadores-04":[900,1600,2560],"cazadores-05":[900,1600,2560],"cazadores-06":[900,1600,2560],"cazadores-07":[900,1600,2560],"cazadores-08":[900,1600,2560],"cazadores-09":[900,1600,2560],"cazadores-10":[900,1600,2253],"cazadores-11":[900,1600,2560],"cazadores-12":[900,1600,2560],"cazadores-13":[900,1600,2560],"cazadores-14":[900,1600,2560],"coincafex-01":[900,1600,1672],"coincafex-02":[900,1600,1677],"coincafex-03":[900,1600,1672],"coincafex-04":[900,1600,1672],"coincafex-05":[900,1600,1672],"coincafex-06":[900,1600,1677],"coincafex-09":[900,1600,1920],"coincafex-10":[900,1600,1677],"gambita-01":[900,1600,2560],"gambita-02":[900,1600,2560],"gambita-03":[900,1600,2560],"gambita-04":[900,1600,2560],"gambita-05":[900,1600,2560],"gambita-06":[900,1600,2560],"gambita-07":[900,1600,2560],"gambita-08":[900,1600,2560],"gambita-09":[900,1600,2560],"gambita-11":[900,1600,2560],"gambita-12":[900,1600,2560],"gambita-13":[900,1600,2560],"gambita-14":[900,1600,2560],"gambita-15":[900,1600,2560],"gambita-16":[900,1600,2560],"lebrija-01":[900,1600,1679],"lebrija-02":[900,1600,2560],"lebrija-03":[900,1392,0],"lebrija-04":[900,1600,2560],"lebrija-05":[900,1152,0],"lebrija-06":[900,1600,2560],"lebrija-07":[900,1600,2560],"lebrija-08":[900,1600,2560],"lebrija-09":[900,1600,2560],"lebrija-10":[900,1600,2560],"lebrija-11":[900,1600,2560],"lebrija-12":[900,1600,2560],"lebrija-13":[900,1266,0],"lebrija-14":[900,1439,0],"lebrija-15":[900,1439,0],"lebrija-16":[900,1510,0],"lebrija-17":[900,1600,2560],"lote132-01":[900,1600,2560],"lote132-02":[900,1600,2560],"lote132-03":[900,1600,2560],"lote132-04":[900,1600,2560],"lote132-05":[900,1600,2560],"lote132-06":[900,1600,2560],"lote132-07":[900,1600,2560],"lote132-08":[900,1600,2560],"lote132-11":[900,1600,2560],"lote132-12":[900,1600,2560],"lote132-13":[900,1600,2560],"lote132-14":[900,1600,2560],"lote132-15":[900,1600,2560],"lote132-16":[900,1600,2560],"masaryk-11":[900,1600,2560],"masaryk-12":[900,1600,2560],"masaryk-13":[900,1600,2560],"masaryk-14":[900,1600,2560],"masaryk-15":[900,1600,2560],"masaryk-16":[900,1600,2560],"mediterranea-01":[900,1600,1638],"mediterranea-02":[900,1430,0],"mediterranea-03":[900,1386,0],"punta-01":[900,1600,2560],"punta-02":[900,1600,2560],"punta-03":[900,1600,2560],"punta-04":[900,1600,2560],"punta-05":[900,1344,0],"punta-06":[900,1600,2560],"punta-07":[900,1600,2560],"punta-08":[900,1600,2560],"punta-09":[900,1600,2560],"punta-10":[900,1600,2560],"punta-11":[900,1600,2560],"punta-12":[900,1600,2560],"punta-13":[900,1600,2560],"punta-14":[900,1600,2560],"punta-15":[900,1600,2560],"punta-16":[900,1600,2560],"punta-17":[900,1600,2560],"punta-18":[900,1600,2560],"punta-19":[900,1600,2560],"punta-20":[900,1600,2560],"punta-21":[900,1600,2560],"punta-22":[900,1600,2560],"ruitoque-01":[900,1536,0],"ruitoque-02":[900,1536,0],"vestier-01":[900,1600,2560],"vestier-02":[900,1600,2560],"vestier-03":[900,1600,2560],"vestier-04":[900,1600,2560]};
+/* La luz de cada render de la cinta, en 24 x 24. Tambien la escribe `preparar-tallas.py`. */
+const LUZ = {"cantabria-23-09":"UklGRkQBAABXRUJQVlA4IDgBAAAwBgCdASoYABgAPrVQoEwnJKMiKAqo4BaJZACdMoM1O+gawEhi1J11z14M2wT6nC8IyDeXE8OmB5JAAP6bsleeVVOqdn7Pr/gffEHuudOXO7Y5InMSIE9YUfigBQVHTZkb7q6kp7YLzviNKc5BkZ3bas8cQsjFmeHMg042evWIv6YqkHWbs+eOLkfW9QnW4LgT3rYzt3bVdj+elUp1Guw1ecOOyIq9bHeyMYwcFagw8cPzFFLqysrf1lyEt9kIYByHwvm6VeM/NvS9YGejFydyLe2/tZ8v1q87S3MNiyQZ6zZQHf129xKPWeMHp1AtjgDPDC8OHHqLz3O40eGCFsYuu/3FFyKl+Fapt05U38cu6a17mGyi492Ntm/oVdGZKkVzgh+j2w3g9hUUywxVBN+fe2zB+EA4AAA=","cantabria-23-13":"UklGRg4BAABXRUJQVlA4IAIBAACwBQCdASoYABgAPrVSo00nJKMiKAgA4BaJQBOmUAS3oYGn7UQlICg+YBX0t2nk+4ZO1Hfx/2AA/rIIaquRF1HYhPmFxSgw3ctk4sTvxOmmcdomdXTQWjzrJ9FFQ5+cWY4bF8sSUxKBNYt3I92ecmP4XZaZ7aZwXovGtHDC8R9v5y23abY4dfY1tgHzAvA5+N5fFnYmePQuD7xEbeSb2hqQAF0ZYm9s53gqavzLZWOfaKe7HUdBok4Afbpm9hCNMvsz6nGbK4bIldg+08+WHQTrW5Jiab3VYYxmZDxlz1B4+uQ4gMbUeVzQ791F2+Pn7DGIy0EUpXpWYhYsTohR1BCAAAA=","cantabria-23-05":"UklGRh4BAABXRUJQVlA4IBIBAACQBQCdASoYABgAPrVQn0ynJKKiKAqo4BaJQBYdsXNOHZkJbD9TKFOnlNzVHTmXNL7lidIz0ADx19nuqbQtSt06utcdlKwanE/hHQTTcUHq07hn8C6NW3ATB8q782VtbTcn+ETAv2aPz6xC/K2IxMygsC107OvlKW9ZTHLzf6bp1Cz/PLWhu1Um6O+ZTvWLjXN7n+BoEv1WX+HJhPo3VrPyS3YFj5GreTH3xUjQiEJVGVCCbrfWXa4VMbSw++IKW0rxRE7KgT0H9cMPnVJvLVaqmfwtyisDZNcvFMo9whSrZEdBll0wY9R9DB9QxduTndIub9vH/soCMSZFLJto6gEKYvMtuT+sTS0CT65JjNZQQAAA","cantabria-23-10":"UklGRvgAAABXRUJQVlA4IOwAAAAwBgCdASoYABgAPrVQoEwnJKMiKAqo4BaJQBOnKCpTx/GUWHSjXdQQRxFU43g7TzlrTdzXye/jvGYAAM4wh+Ja2/sFGlxi8Mwj9bUXSWAd+yrC+RVUqG6JOx2R0FwlMQ6DKbTc6g4xDga0JL8snUPUK43jc6LM2mvG6MAi5EnRCAciCovXN/Z5dRfKxGvEq0cg8MEf75+F+eLmd+wU7TerNiy/Ykh8Kt2h0akIc3vknymiq171qL+0JK/ojSSWmlO3cTdJRhGfWt0DqyXKI/v9PgIku4BZnzYN+d1DycZHmiEe//k0ASDD7IAAAA==","coincafex-03":"UklGRhQBAABXRUJQVlA4IAgBAADwBgCdASoYABgAPrVOn0snJCKhqA1Q4BaJZgCsMvZwJzRh/l4osICxSKhaOfPNzD0ZIwgyGe2Wbrz7JjPYnqWAAP7HV96BVbKTidA3lxhOVIPFMfcVLcICNg30n8xckxQrMDur+wSIAtiYWTN7+SopFy1/zpUZkCz63NSJ8JIF8eBtU0O1RjBE5LZqqP7tcuMgxEAcdpzur7nEIMQMenuFaHXaJQCP5VWMmUHz4LCGbEXf8WKfUzHqauitq1ks2JYU0Rjl3oGeUMIo7JQlU+UrBVxUu+byIIcKBRhqnyrQxwD1RRUh9pqfbZW7qECyYL8JH/jdEdyDAePYCcaaz1PFVJCbW3VAaAA=","coincafex-05":"UklGRgYBAABXRUJQVlA4IPoAAADQBQCdASoYABgAPrVMn0snJCKhqA1Q4BaJQBOmUI4AOiYNdgt5iN5qEZlBSxQzDqCl9RL62EUAAP7l7pYj/+1jOs/5xsoUD003H+opMM0mbFlJ/ewEy6bZJMmxP5DJFGp5RCUjX7BnFNLYVNlu1306hDr45ikCVhiaydcKueqTsMErna5CG7+Vqh6XV0b5vogV3OhI0V3FEMliP+X659LfajM59vaP3k1ALX8sMeCQ9+RjeHq692rwssaZ9F89nZON097E3aDUe0ieVai1M8mkBiQDWkEskH7jYuUl49nnz5aBXzwRzdz1xsQsbSBlTY9Rk0raod3LoeQA","coincafex-10":"UklGRgwBAABXRUJQVlA4IAABAACwBQCdASoYABgAPrVQn0ynJKKiKAqo4BaJQBOmW+ZjoR2HGfL/mwmGOo3BH/QbHic7qELYBAAA/q1P7n3BCvaRc7cl1ZNpeKgnaQpxIKClo6KUVvoTK3vGy1JOW8/HQYe7xZViKW+/EDIeWs8O0v5tT1I+xzOwf7mG+/cx3nfFGMW6h8iNn/9tHPJjmLcX/ViR3fC/69oCNiNwwX6nyWrMKQ/85HkUBFsDJRLHy8mSqJOFo39lJB/RiR7lyhOScgzJfi6EAwgD/oOxBbdwxop1nZsnnDI60LjIcpFYCHYwYzf/6VOWjRpanFWwOrzydyIoqpGJAGpz5MF0AOP1sAAA","coincafex-06":"UklGRi4BAABXRUJQVlA4ICIBAABwBgCdASoYABgAPrVUo00nJKMiKAgA4BaJYgCdMoCUAI5j5FiIs/48qdkBTKeomk3wNE/yGBALtSDudwAA/t450ftRhwFVVXIwWJLRMnHCkknTfaR25vLFQqBHoNSYMXlfYRz6G6XEPMjABjX4LZHdIazYXdYl/mQxH1zi0z8JOhBJs3jW5V2pm+mqCOnUoirrzka+xGknA8AzXq+UVNKT8xloasoS+cvczpisjUM7KBcInSmyJOGAy7/PA8EKaUo4pIjXTvt32lNW0SgDtqXX8Q6lX77X8uuBzJQp4ZDOwj7+ghxLMlrKQx8nkWrCrVexgOr7m8wet02LW/H/V/wwtT8SFCTi7r4HBS5WsSr/k8PCAAKy8uYHMTDjWIBlnHQAAA==","cazadores-09":"UklGRh4BAABXRUJQVlA4IBIBAABwBgCdASoYABgAPrVQoUwnJKMiKAqo4BaJYgC7MyIgyHaNIM2u8Ptvu83fmerG0Dv/NmUmAfAXCL/dSaAA/vYgzmCEkJLYTCX0GQ+FgnHTCLks+ZIczrzYE2cTcfENKAFqtPeaIktQUBXaHrwVADkhWdqszk4wMv9DLmKU/ElzdnUI3tYPBh3dchU4qRReOrJ3U1XTGUrhI/7sbSzMt0zPaKIPC3TdJIXJQJAvNI9+SLXWxUPNhfm2bz/ZOuHJEqdSLdPETv4SCHyMHs3sqJfyf3b1hZ/N6vNmXTHJY8e/L/pZ9eA9oQBbhg8PsKKloQfKEGIRTODRIYfHRsJCdMmXIEHYtSljFBOLR9qvmtLjZAAA","cazadores-05":"UklGRgoBAABXRUJQVlA4IP4AAADwBQCdASoYABgAPrVQoEynJKMiKAqo4BaJYwC2+yX7KkpneSJ896dSdHTC7BEN/vjn2yeldZvcAAD+rK0IoJJMSgojeHRegJvhjdrVG74b2X/C57WWcTElJx4jF3z6vNImfkUeBoFuzk7uD8mHVXJYx5DSHL0Mls9ATrCEdRg1se5WhR2uq5PrpwDHBguKc8hUkgsUuO7LtQKBftM12ZlLWArkLW3EJrsKGP1877HJKzmV5hYSn+ShMvOUNlIsvtQw+2CT6xYglyJeDr0xGC2dwZXaeUiJcXWTCzBKbShQ1MMpkFbwd7ErbkLpkki4SyFwmYkInS8Io9XEnwAAAA==","cazadores-06":"UklGRvwAAABXRUJQVlA4IPAAAADQBQCdASoYABgAPrVSok0nJKMiKAgA4BaJYwCw7ywTnIRfLlZjp7fmYvSWTe/0rgxDDjZ9XLYAAP7HUfnnbY2XcJw7bzN6rJChsIElJvSekBQ/dY0RHbQLiCnlq0oRevwg7ojen/yshLiZuBH+YR/01RbwLnnSL+YjE/44/pPUkFbjWPTFMDcmwr3DwMGtWe0OQqhZMaydJ6Q12Ao2XxcAcZpl7Na1Nng/pFMhbX5V0FzQiHWDOb1YFbbck3s9aLsyvh/pRiovGgY3EMhwOrQl2SrXmijfPxG0OXLXdXFmRRw6sNvaVHgd679YoIrAAAA=","cazadores-08":"UklGRgABAABXRUJQVlA4IPQAAACwBQCdASoYABgAPrVQoEwnJKMiKAqo4BaJQBOgMaLO/gb+zGWoQd9HqX2Wrhzo0mYwQ2VKhAAA/urWd9P1OKcAnM11I6HosuTHGWcSFTReF8Oj9OGLz0m+XpSlbT7S1kthy+U/PBCbhRC8eKZ1S5WCkogAP/RuKtleyIj67PipA1UoRzFLBaEQcFZBqX7oSgPsXwG9IMRSwt2NwjR+0UejB4ABIe/2nfp9t7FHmuW+t6BYSvq5N6hAe8dHNDFrBZ89Gz2JxC7HTkOCLtcV2a6EJ1+WjZnyydsITqWGPLjSCCw1iXKFE1wd7QXft/hrO0mLj0AA","punta-07":"UklGRvwAAABXRUJQVlA4IPAAAADQBQCdASoYABgAPrVSn0ynJKKiKAqo4BaJZACdMoMqm+ohMJ4NQnFVkTByhd+HxrQMesxbP+wAAP7tncPo1TPR09w8bzzn7PfoO2QJ3+BEfdKUJbp6Qjt7C6Pr7ILkJ4kb+ReAlN1/2ViHBWevtZ2P4X0t3wmseQzvjiofFmh8mXz4fqkYkXXLkEeapEyT0JVgZp34l42ufykR23B7ChDmqtnC9/PDWOoNSXDLFM4qjHZ62JyBajgUTIBQLPgsNLkO/iggCdeciqJTOTJsXwcEssHPZpBr117eHu81BPORbEAzpP+tbvQHQySAEcAAAAA=","punta-18":"UklGRhIBAABXRUJQVlA4IAYBAAAwBgCdASoYABgAPrVKoEonJCMhqA1Q4BaJQBOmahiE1HBYA65I/1cynfeXxNNXZXLt/SR4w/XfMd8AAP7y5HL1lkfe2e/iioMI4fHh0OdWcsjZFNS5rjFeAMNIXsAHpmct1IZHs1hYcQmdoGWu/ILZYYWIfTQ/R0VLXvVFqdWPAvpIsUtD6RvZ4BwS3Q/z32p2BN2Q/qAiRVjAHi3+1qdYqW6D0DguM+aSEZWS2GJb+QBI2CefaOTphfL/22ZJJNonG39wlxV9pjoHkB9KkClp/W9lhtAOg/S2peWvh6G4XnPuPrDajSsr0wcuWUX3fLxCf0KjN1hD02u8a9N3XloDhlf6wAAA","punta-02":"UklGRtQAAABXRUJQVlA4IMgAAACQBQCdASoYABgAPrVUo00nJKMiKAgA4BaJZwDM0BItJ/5oi0KME5nj1G5yMvXctcHtohXsAAD+9e9Q/A3FyHlI5wvE1Uaf+icfFUWnk4xszGxgAQOPSEzP3fwc7x4mQnKOvAaqI/qfIje2DO2KG1rrRfC0mEtswnWyelh1LIP/xBPejdeLdWa4uQI4swTFbhb8lv+Ga+vefWb6qYbez5jJfIbN9QkqMSuR6lDD8lk2uwba1Uy6sWPMszsTAZAmXaIOJp74WD0AAA==","punta-21":"UklGRsYAAABXRUJQVlA4ILoAAAAQBQCdASoYABgAPrVQoEwnJKMiKAqo4BaJYwCxH4CBAdxXwwUpOX9Wik2oh3z+bioAAP7BqRoauV/evS7Fv1DpSdeL21qpLM05vnM4Eg3z2riifJi5NE5jy0YHs3WpXpxmNjvjKdpe3G2Rj7rFtJWPXdFyHH4nBydawaSYLYpDQCKzqirEMokBFrJ2fFcvKmc4oRzSomRFYpcUatuCqg8qAfdIU5gDJYUUifseVMp9XLURzDn5t2LqAAA=","gambita-11":"UklGRrwAAABXRUJQVlA4ILAAAAAQBQCdASoYABgAPrVUo00nJKMiKAgA4BaJYgCdMyYBSBC6pKY+NaR6mL46i7BnIzIAAP4jUQUNCYoSd2zlc8+u2M6S50QwwPvpPi399YvyWd6tvFoVeo9uEnm9Q8NVhx+O9pOh/XVJjEPOK40RBTtQxAIKoocisHuehFbykq6RognHrvzivU1x3rGGfp4YyOaR3EWueViKdXng8BAZ+EmpulT79TWa9jTwk49+5oAAAA==","gambita-12":"UklGRqAAAABXRUJQVlA4IJQAAADwBACdASoYABgAPrVEoUmnI6MhMBgMAOAWiWYAsR7fAap6bJ3ZcYkEet6PzLotcCAA/vhTsKl0QWOCmqqb8hqE6Qz2gJUEHnC1FRsUHH4bJ0KHQ3XiY+GWwxkx/WzGjpZDa7RAtTq+Vyum41p21Md81TnRLDqkgqRYO61Wvmg1vD9nKB+s2J7KNXSw6SMW6Qdl4AAA","gambita-13":"UklGRtYAAABXRUJQVlA4IMoAAAAQBQCdASoYABgAPrVUo00nJKMiKAgA4BaJZQDOWMgBId4ihs5wmp6CVDAkizIfqbKAAP543DEr0hjaInl6PSjJZpRia38c3T6mGzF7OHiCTS7cxHzx9vur3AQ2FdL4BBEAaIoFzafvasNNbis/w8erCm0P+8a/RQ6/dfm8qeQaoffFHnyrmLX+c9KvI5A4v43OD4Xb+ytsZwckqyrb50YlZZdb4kwnuDErDwt8mqkqgxGAAQChcrWQ5TXaiCVWRwigtMMiDtUv4AAA","cantabria-1-07":"UklGRhYBAABXRUJQVlA4IAoBAADwBACdASoYABgAPrVMn0qnJCKhqA1Q4BaJQBWAMXwOCzFsi21vrijvy/T0ITPITQAA/sVvUvA+OPCuoKAohuNfqxPceNuHz3Lhae7Pmw2DtNBTvzHYdfp5ws0bTpu1ne2o04o30eheK2zvevm7QezUHnyx09+3gTcXAegQO81Kymtv72X1YWctUrmVLm4Z1a5p+ZWQJdz+BpIaEPw0RScEp81XZRUvk4SqcJwrLhdWCnFL+I02nBUV78U9vcH44bTfLm5mq04QFqPVxwnSUQJURDhmBVBAZqlaOyM/T9bDIHVw5izqW/vQdCKacUNllfdyI0GtoebH6Py00UqS3x/qdV2694I+l/vcAA==","cantabria-1-14":"UklGRjgBAABXRUJQVlA4ICwBAAAwBgCdASoYABgAPrVSo00nJKMiKAgA4BaJYgCdMtE2bGoCZ0B+i438008Hn/7KDHO4sa1B6FipUOwAAPZgpHcRPuGD+qNmh2nHvWXmiMx2dHZAhgf6OnIi4BszU14A9nHG50zGwseAt7KEOpH4LrCBdhyryUyNXwoeZh61V/7RmBRxPhO6NT8JRLe0O0xZDsLRPZRb6t/m3pFfMFB1d003vj1OccwLTXO9Ls17QBlqIfyfo+1W7/3+FnAjPhZT7LXezsWx7LLyG8VjOoPIjMoQPOkySgO4wFYc6CWLZ09CSr8MOMsbKtsJLz8433USchOT5uRt08SPTbXVdYXamlD2PZkQY9QtqQOfump+5W3goHJ2Us90rEzPhYdjfsJeNrNbxQR4ZK0rLdQAAAA=","cantabria-1-03":"UklGRioBAABXRUJQVlA4IB4BAAAQBgCdASoYABgAPrVSok0nJKMiKAgA4BaJYwCdISCkmoKfW2jl9VqDRs2wW1xm9MynyKWos1b234AA996isUfIofL9uFyD0geEYo8TvrcQAZU/VQZw6OIiGBcuw1SZQx8mvYM1nRoyhwAujWhCAGIav0CoI1myyfIaJM+q5X1k3Ff9iIVzy5vqfErKx+wwJx43IPL0iwfhv3T+YZA+xGmLDIqTVUosFaNr8Uqqy7weEdB15W11F/1/9HlahsPE6r00jxNcFNLj/B/BvEpM13auMwTIUU0giaiCvHisiQ7v+x5tLgIOAeeL5n7YcUtGUo23PskYUI9S0f14kyEdZPVRFs+Vod7S8vPuekYWCNFHPQqBliP8d+S4xKFYgAAA","cantabria-1-04":"UklGRhIBAABXRUJQVlA4IAYBAAAQBgCdASoYABgAPrVUo00nJKMiKAgA4BaJQBOmYwXv1oYL/irQPFBh+i4KA6+EQDoZWWJrEVALqgAA/oX9d3pFzIfiNKSegIuQy/BgLXao6x1MuIxveXzoHvNdfSpgSqTYRL08vnK3gYRBh+kzlvHkjEPcPH4q1NXnTkbP/rLLKYtS2adHwH+/3VlcIQMaUnfYeozWE3gdZVisGvpLkFvaXYSvWfg8la8/64JiiQodoiCzOWdhGHls68Yq5YheNPFMhl6UCgDQTcINNTIArjHNvxYtHa9ajSScdKSbvlEhhAMUlPZ65zWbpm85Hyvlzu5vCYP/qTSotAPIXPQiqC4d3NHIAAAA","casa-will-01":"UklGRgYBAABXRUJQVlA4IPoAAADQBQCdASoYABgAPrVMn0snJCKhqA1Q4BaJZACdMyGltQy5LugrMGXOPQTY4UMOuMjT/SxMTSAAAP63QSyW+yweh07DkE3jOc319CN3G+hHYlXFLVk5j84cXY5rhkJ+OO7f3xTtIXbnwDuCikzXsty9Qh1X8rz2CdcBIWMBa72mEI/I7nNx7W9lgPRzCkTv2joKbyfAFYohERTEfdzuF6NHrmZzVtRrB7IXYh35FSyunhl9J2z/O8rMnyTWxk+u5jreN40TWBM0EiZbfdjN06+z6wCNuIpnb5wcgcv+U0CZzmZRDw74NR2Zbt+6IY9YY0uUsUZfF/QFe8AA","casa-will-02":"UklGRggBAABXRUJQVlA4IPwAAADwBQCdASoYABgAPrVOnkunJCKhqA1Q4BaJYgCdMzQ/UdEYYX6g1rpT92QcWqNNIMhcyOJ+py1sAAD81tpyURBDGwWKhAW9vIUkua3rD4OGEsuKrYEjZOPgaDvg4jLRm2Is7Nvi9mUols2DjCXcrTTmam+XzLMAoG/gUNpKHrBUF61H+Gu3eSTKkazg73vjWPT33rPnRP9itsIU0vyFKeAo1H0jiZ27Cyv16TObE2AKwohXxUsQzSRcYe1dRgzvgWMeG8c1e0o+U1JR8YfcEI4+7BkPqORwVU/cmxa5VoMBc7SNab/qbysVSf3Fn0w8V0w9AxB7jsgl8N0PeAA=","casa-will-03":"UklGRuwAAABXRUJQVlA4IOAAAAAQBgCdASoYABgAPrVMoEqnJCMhqA1Q4BaJZACB6Xqo/4tjE4Wv8+vFbFeesqA8XDgGDw0TX11CxkAA/u2WYXBjHjdv+EiWeOXH6YUrZkOSq3DhnVfMOZFfwsaAzdXBCKxbCdzoJnvF2QsCR6X37qAIBr5E2ucSCzdSFHBH6ItCoM9ZQvM6vFWQ50iVC1bp/+ruaLFgpXPYu8IQfKvexFIOD1O+a5gMc2H1BJ10yTHD+oMZMB+2GMlCv0goTqyNGbmsYXqcGw4Lm9yYPFimR2EPVoO1oU2/cybw8Q3iI/gAAA==","mediterranea-03":"UklGRhIBAABXRUJQVlA4IAYBAADwBQCdASoYABgAPrVSo00nJKMiKAgA4BaJQBOmUI8DOjaRCj3FnL14bSin4tB99X7YeyRR9edogAD+9HTpjYDS6bMMsxCvFcxQQWuULE+flTgQeq0Hu/GdXSgOkxJZj8/uk+LEsB4k3bfC69J/nzwXHsUpA65s774szeZny3OsgKyDYt9SYsOLCjggRV03KRXmie1ISZHj+QttttMiV7kWFoh8/HMyGD0HntaV+P49OO714rwzlPe0lJJQzM6FyIi33j7gL1YaaQCutsSwLoP+YG0gpuWH1zWyTi/ze0tFEEhEQvkp/82GCEjhcPdz3Rw0ocYEzxsz71EDoJk783pKeozOAAAA","mediterranea-01":"UklGRgABAABXRUJQVlA4IPQAAACQBQCdASoYABgAPrVSo00nJKMiKAgA4BaJZQCdMw50ALtoNbcWPhtYk2vGvKjU+zJshK7UwAD+9HGpW/bS2JUaqWGS6uNdS1OdOaMmDKIWBe9xRZ9ajX/7+7dG/rhMTgx95iqdCUV4DdcvrDyRxdFSbhg4ST+G1eR9qHXgN7nTtRaH3kRGQjzhDf/gHPyw3rBsRPYBRhVdac7/JU0k5vmHZ4F9gKt9tXJRcZzzgDCqg5qfXx9NEQJrm66WWqgmf+++1EnR/47FXG8du9ZH7flyRz62JBn32UCYZEYuOpG2egOqJNnGI8V82ZQDmRyONp9yMgAA","mediterranea-02":"UklGRtYAAABXRUJQVlA4IMoAAABwBQCdASoYABgAPrVUo00nJKMiKAgA4BaJQBOgAZfg2Gn/nik3rW6ppznl4kTU0LtBWdgoAP7xEO7DaLynzgXbQYRJic2BWY06RSnV3bkCbZB6xPiGrYfCOM1HZUr7zJ39TEvJ/lAH78yAzgpz63kUeoJAtt0ZnSGNZWPymXr/fcToI7jGMyTSfhqioXqq4bv0+wYtzaRrnw6l+Z61w22E+Za5mAV6HEAJ4exD3fNih04YpJZuPM3/eFVq+tzmvUMLjb9rJLd1UaAA"};
 const SUFIJO = ['@sm', '', '@2x'];
 const juego  = (a, i) => {
   const k = clave(a, i), anchos = TALLAS[k];
@@ -2209,6 +2230,7 @@ function abreObra(p, origen, foto = p.portada) {
 
     const datos = nodo('div', 'datos');
     for (const [k, v] of [['Lugar', p.lugar], ['Año', p.anio], ['Estado', p.estado], ['Imágenes', String(lista.length)]]) {
+      if (!v) continue;                                  // sin lugar comprobado, no se pinta
       const d = nodo('div', 'apple-card dato'); d.append(nodo('span', 'rotulo', k), nodo('b', '', v)); datos.append(d);
     }
     const texto = nodo('p', 'ficha-texto', p.texto);
@@ -2239,7 +2261,7 @@ function abreObra(p, origen, foto = p.portada) {
 }
 
 /* =================================================================
-   EL ARCHIVO: «Ver los 12» abre un panel con todos los proyectos en collage.
+   EL ARCHIVO: «Ver todos» abre un panel con todos los proyectos en collage.
    Primero se elige arquitectura (con sus etiquetas) o estructura (con sus
    tomas), y el panel toma el color de cada una.
    ================================================================= */
@@ -2256,7 +2278,7 @@ function repartoCollage(n) {
     const molde = FILAS[cuantas][k % 3];
     let toma = Math.min(molde.length, n);
     if (cuantas > 2 && n - toma === 1) toma--;            // que no quede una sola colgando
-    filas.push(molde.slice(0, toma));
+    filas.push(cuantas === 2 && toma === 1 ? [1.7] : molde.slice(0, toma));   // en celular, una sola ocupa todo el ancho
     n -= toma;
   }
   return filas;
@@ -2286,7 +2308,7 @@ function abreArchivo() {
   const puestos = SELECCION.map(x => x[0]), orden = [...puestos.map(x => TODOS.find(p => p.slug === x)), ...TODOS.filter(p => !puestos.includes(p.slug))];
   const arq = orden.filter(p => !deObra(p)), est = orden.filter(deObra), nTomas = est.reduce((n, p) => n + p.piezas.length, 0);
   /* Las tomas de las estructuras se alternan: una de cada proyecto. */
-  const piezasEst = est[0].piezas.flatMap((_, k) => est.map((p, i) => { const q = i % 2 === k % 2 ? est[0] : est[1]; return piezaCollage(q, q.piezas[k], q.tomas[k]); }));
+  const piezasEst = est[0].piezas.flatMap((_, k) => est.map((_, i) => { const q = est[(i + k) % est.length]; return piezaCollage(q, q.piezas[k], q.tomas[k]); }));
   const piezasArq = arq.map(p => Object.assign(piezaCollage(p, p.portada, CLASE[p.grupo]), { grupo: p.grupo }));
   const collage = nodo('div', 'collage'), tags = nodo('div', 'etiquetas-filtro');
   let deEst = false, grupo = '', forma = '', turnoArma = 0;
@@ -2348,21 +2370,22 @@ function abreArchivo() {
 }
 /* La cinta: los proyectos de SELECCION. En turno va el que marca el desplazamiento, o el que tenga el
    cursor encima; solo ese pasa sus vistas, y se detiene fuera de pantalla o con una ficha abierta. */
-const CIN = { i: -1, reloj: 0, visible: false, encima: false };
+const CIN = { i: -1, reloj: 0, anda: 0, visible: false, encima: false };
 const FLECHA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-/** Pinta en pequenito la imagen en turno detras de la cinta; el desenfoque la vuelve pura luz. */
-function riega(m) {
-  if (!m.naturalWidth) { m.addEventListener('load', () => { if (m.classList.contains('ve') && m.closest('.turno')) riega(m); }, { once: true }); return; }
-  const [a, b] = $('luz-obra').children, nuevo = a.classList.contains('ve') ? b : a;
-  nuevo.getContext('2d').drawImage(m, 0, 0, 24, 24);
-  a.classList.toggle('ve', nuevo === a); b.classList.toggle('ve', nuevo === b);
+/** La luz del render en turno, detras de la cinta. Sale de LUZ y no del render: dibujar el grande trababa el deslizamiento. */
+function riega(k) {
+  if (riega.k === k || !LUZ[k]) return;
+  riega.k = k;
+  const m = new Image(), [a, b] = $('luz-obra').children, nuevo = a.classList.contains('ve') ? b : a;
+  m.onload = () => { if (riega.k !== k) return; nuevo.getContext('2d').drawImage(m, 0, 0, 24, 24); a.classList.toggle('ve', nuevo === a); b.classList.toggle('ve', nuevo === b); };
+  m.src = 'data:image/webp;base64,' + LUZ[k];
 }
 /** Muestra la vista v de una pieza. Las imagenes se piden cuando hacen falta, no al abrir la pagina. */
 function vista(h, v) {
   const foto = h.querySelector('.obra-foto'), { p, vistas } = h.datos;
   h.v = v = (v + vistas.length) % vistas.length;
-  const pide = k => foto.querySelector(`[data-k="${k}"]`) || (() => { const m = imagen(p.arch, vistas[k][0], '(min-width: 768px) 60vw, 190vw'); m.loading = k ? 'eager' : 'lazy'; m.dataset.k = k; foto.append(m); return m; })();
-  const m = pide(v), muestra = () => { if (h.v !== v) return; for (const x of foto.children) x.classList.toggle('ve', x === m); setTimeout(() => { if (h.v === v) h.querySelector('.donde').textContent = vistas[v][1]; }, 320); if (h.classList.contains('turno')) riega(m); };
+  const pide = k => foto.querySelector(`[data-k="${k}"]`) || (() => { const m = imagen(p.arch, vistas[k][0], '(min-width: 768px) 60vw, 125vw'); m.loading = k ? 'eager' : 'lazy'; m.dataset.k = k; foto.append(m); return m; })();
+  const m = pide(v), muestra = () => { if (h.v !== v) return; for (const x of foto.children) x.classList.toggle('ve', x === m); setTimeout(() => { if (h.v === v) h.querySelector('.donde').textContent = vistas[v][1]; }, 320); if (h.classList.contains('turno')) riega(clave(p.arch, vistas[v][0])); };
   if (m.complete || !foto.querySelector('.ve')) muestra(); else m.addEventListener('load', muestra, { once: true });
   if (h.classList.contains('turno')) pide((v + 1) % vistas.length);
   h.querySelectorAll('.rayas i').forEach((r, k) => { r.className = k < v ? 'hecha' : ''; });
@@ -2389,8 +2412,16 @@ function enTurno(k) {
   CIN.i = k;
   [...$('cinta').children].forEach((h, j) => h.classList.toggle('turno', j === k));
   $('cinta-n').textContent = `${k + 1} / ${SELECCION.length}`;
-  vista($('cinta').children[k], $('cinta').children[k].v);
+  if (!CIN.anda) asienta();
+}
+/** Lo pesado del cambio de turno (pedir imagenes, luz, reloj) espera a que la cinta se quede quieta. */
+function asienta() {
+  const H = $('cinta').children, h = H[CIN.i];
+  CIN.anda = 0;
+  if (!h) return;
+  vista(h, h.v);
   programa();
+  for (const v of [H[CIN.i + 1], H[CIN.i - 1]]) { const m = v?.querySelector('.obra-foto img.ve'); if (m) { m.loading = 'eager'; m.decode().catch(() => {}); } }
 }
 function sigueCinta() {
   const c = $('cinta'), H = [...c.children], tramo = c.scrollWidth - c.clientWidth, x = c.scrollLeft, p = tramo > 4 ? Math.max(0, Math.min(1, x / tramo)) : 0;
@@ -2445,7 +2476,7 @@ function mideCinta() {
   sigueCinta();
 }
 let porSeguir = false;
-$('cinta').addEventListener('scroll', () => { if (!porSeguir) { porSeguir = true; requestAnimationFrame(() => { porSeguir = false; sigueCinta(); }); } }, { passive: true });
+$('cinta').addEventListener('scroll', () => { clearTimeout(CIN.reloj); clearTimeout(CIN.anda); CIN.anda = setTimeout(asienta, 140); if (!porSeguir) { porSeguir = true; requestAnimationFrame(() => { porSeguir = false; sigueCinta(); }); } }, { passive: true });
 $('cinta').onpointerleave = () => { CIN.encima = false; };
 new IntersectionObserver(es => { CIN.visible = es[es.length - 1].isIntersecting; programa(); }, { threshold: .3 }).observe($('cinta'));
 document.addEventListener('visibilitychange', programa);

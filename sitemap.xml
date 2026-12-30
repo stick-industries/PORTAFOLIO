@@ -56,12 +56,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://stick-industries.github.io/PORTAFOLIO/p/vestier-isla/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://stick-industries.github.io/PORTAFOLIO/p/gambita/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://stick-industries.github.io/PORTAFOLIO/p/lote-132/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://stick-industries.github.io/PORTAFOLIO/p/bosque-de-masaryk/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
